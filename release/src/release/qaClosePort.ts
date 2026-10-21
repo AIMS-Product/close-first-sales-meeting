@@ -1,5 +1,5 @@
 import { evaluateRelease, type ReleasePolicy } from './releasePolicy.js'
-import { digest, type AdmissionPlan, type AdmissionPort, type AdmissionSnapshot, type Change } from './qaAdmission.js'
+import { digest, ownershipScanFresh, type AdmissionPlan, type AdmissionPort, type AdmissionSnapshot, type Change } from './qaAdmission.js'
 import type { SharedHoldBridge } from './sharedHoldBridge.js'
 import { CloseReleaseReader } from './closeReleaseReader.js'
 
@@ -7,8 +7,11 @@ import { CloseReleaseReader } from './closeReleaseReader.js'
 export function admissionProgressSafe(plan: AdmissionPlan, fresh: AdmissionSnapshot,
   policy: ReleasePolicy, completed: number): boolean {
   if (fresh.organizationId !== plan.organizationId || fresh.release.leadId !== plan.leadId ||
-      fresh.sourceValue !== plan.sourceValue || !fresh.release.stable || fresh.holds === null ||
+      fresh.sourceValue !== plan.sourceValue || fresh.originValue !== plan.originValue || fresh.sourceEvidenceIssues.length ||
+      !ownershipScanFresh(fresh.ownershipScanAt, fresh.capturedAt, plan.maximumOwnershipScanAgeMs) ||
+      !fresh.release.stable || fresh.holds === null ||
       fresh.holds.some(hold => hold.owner !== 'qa' || hold.reason !== plan.releaseId)) return false
+  if (completed > 0 && fresh.holds.length !== 1) return false
   const expectedLead: Record<string, unknown> = {}
   let targetStatus = plan.initialSnapshot.targetStatusId
   let targetOwner = plan.originalCloserId
@@ -48,7 +51,7 @@ export class CoordinatedCloseAdmissionPort implements AdmissionPort {
   constructor(private readonly plan: AdmissionPlan, private readonly policy: ReleasePolicy,
     private readonly bridge: SharedHoldBridge, private readonly readFresh: () => Promise<AdmissionSnapshot>,
     private readonly apiKey: string, private readonly request: typeof fetch = fetch) {}
-  async acquireQaHold(plan: AdmissionPlan): Promise<void> { await this.bridge.acquire(plan) }
+  async acquireQaHold(plan: AdmissionPlan, enteredAt: string): Promise<void> { await this.bridge.acquire(plan, enteredAt) }
   private async read(): Promise<AdmissionSnapshot> {
     const response = await this.bridge.command({ operation: 'read' })
     if (!Array.isArray(response.holds)) throw new Error('shared_holds_unknown')
@@ -69,7 +72,7 @@ export class CoordinatedCloseAdmissionPort implements AdmissionPort {
     const ownerId = Object.keys(owner.after).find(key => key.startsWith('custom.'))!.slice(7)
     const batch = this.plan.changes.find(change => change.kind === 'lead' && Object.values(change.after).some(value => String(value).includes('[STL1 ')))!
     const batchId = Object.keys(batch.after)[0].slice(7)
-    for (const [id, type] of [[ownerId, 'user'], [batchId, 'text'], [this.plan.sourceFieldId, 'choices']]) {
+    for (const [id, type] of [[ownerId, 'user'], [batchId, 'text'], [this.plan.sourceFieldId, 'choices'], [this.plan.originFieldId, 'choices']]) {
       const field = await reader.read(`/api/v1/custom_field/lead/${id}/`)
       if (field.organization_id !== this.plan.organizationId || field.id !== id || field.type !== type || field.accepts_multiple_values !== false)
         throw new Error('admission_field_schema_mismatch')

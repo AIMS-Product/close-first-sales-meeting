@@ -2,7 +2,7 @@
   "updated_on": "2026-10-21",
   "execution_order": "strictly_sequential",
   "authority": "User instruction: do not advance to a new milestone until the previous milestone is complete.",
-  "active_milestone": null,
+  "active_milestone": 2,
   "production_activation": false,
   "completion_rule": "Record evidence that the source plan's acceptance criteria are met before advancing. Local implementation, tests, and an unresolved-gate preview alone are not milestone completion.",
   "milestones": [
@@ -34,9 +34,24 @@
     },
     {
       "number": 2,
-      "status": "inactive_awaiting_user_advancement_and_own_acceptance",
-      "existing_work": "Local QA admission/journal/hold implementation; simulated Close admission and replay tests.",
-      "remaining": "Resolved admission prerequisites, approved executable preview, controlled production admission and independent readback/replay/recovery acceptance."
+      "status": "implemented_tested_acceptance_pending",
+      "existing_work": "PostgreSQL shared hold/fence, durable original-closer/source capture, coordinated guarded writes, actual entry/deadline handling, budgets, recovery/worklist, source mapping, activation manifest and exact-lead runtime composition; 145 tests passed.",
+      "remaining": [
+        "QA assignee and absence coverage",
+        "Approved Chicago holidays/entry-day/cutoff",
+        "Joe written exception policy and evidence adapter",
+        "Approved scan/preview/deployment freshness limits",
+        "Marker mapping and fresh new-release pilot cutoff/allowlist/action-limit approval",
+        "Existing migration path installation, role grants and RLS readback",
+        "Final shared module pin and all writer deployment/quiescence receipts",
+        "One approved live admission with independent readback, duplicate and recovery proof"
+      ],
+      "implementation_evidence": [
+        "milestone2/README.md",
+        "milestone2/validation.json",
+        "milestone2/writer-readiness.json",
+        "evidence/milestone2-review-20261021-final-v2/preview.html"
+      ]
     },
     {
       "number": 3,
@@ -62,5 +77,5 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Milestone 1 observe-only acceptance closed with 98 focused tests and 30/30 bounded live source comparisons. Stopped before milestone 2; production activation off."
+  "execution_checkpoint": "Milestone 2 code and local verification complete (145 tests); staffing/calendar/exception/deployment/pilot decisions and approved controlled live acceptance pending. No production writes or milestone 3 advancement."
 }

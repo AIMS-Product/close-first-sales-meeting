@@ -1,0 +1,35 @@
+{
+  "companyId": "88a28173-2a61-4cbb-92ea-f6b8be4592f3",
+  "version": "lane1-qa-admission-v2-configure-before-use",
+  "pilotId": null,
+  "eligibility": {
+    "organizationId": "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC",
+    "closerIds": [],
+    "pipelineId": "pipe_78hyBUVS7IKikGEmstObu1",
+    "lostStatusId": "stat_aR2jBa8YnTNZmHAnPsnlQuinBdaXpSBCkZGP3UvoBlV",
+    "protectedStatusIds": [
+      "stat_0oW3iRpVp9z5DJq0cuwI1HgR0XhHAhykEPPIq4TFsxd",
+      "stat_U9MI7pqsvIjceTv3pCU7b1EghO8Q83h1HUcL6fGVyi6"
+    ],
+    "exceptionPolicyConfirmed": false,
+    "pilotCutoff": null
+  },
+  "qaRepId": null,
+  "qaStaffingApproval": null,
+  "calendarApproval": null,
+  "exceptionApproval": null,
+  "sourceFieldId": "cf_HyxM8Psr8ZjrabqeR8hqAf4XtTArArHaAyHRvsrCwm1",
+  "originFieldId": "cf_FI1V2Zw8M0aoSg7yJKJo0wb8NbRU8LafnkgHrpLcfYA",
+  "sourceApproval": "User 2026-10-21: All webinar-origin leads; milestone0/field-manifest.json",
+  "releaseTagFieldId": "cf_IruzyS5PO4dZsOKGQSYb4r7PhOEpw1C82FN17ZlmkQy",
+  "releaseTagFieldApproval": null,
+  "ownerFieldId": "cf_gOfS9pFwext58oberEegLyix8hZzeHrxhCZOVh3P3rd",
+  "targetLostStatusId": "stat_bBWcww9IflskaleadKuK2E4SGFF4qy3IuBucrqo7H4u",
+  "sharedHoldRevision": null,
+  "writerCoordinationReceipt": null,
+  "pilotLeadIds": [],
+  "maximumAdmissions": 1,
+  "maximumCloseWrites": 3,
+  "maximumPlanAgeMs": null,
+  "maximumOwnershipScanAgeMs": null
+}

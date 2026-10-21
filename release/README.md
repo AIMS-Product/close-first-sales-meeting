@@ -1,6 +1,6 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-**Milestones 0 and 1 complete; stopped before Milestone 2.** Per the user's October 21
+**Milestones 0 and 1 complete. Milestone 2 is implemented/tested locally; production acceptance remains open.** Per the user's October 21
 instruction, execution is strictly sequential: complete and record a milestone's
 acceptance before advancing to the next. Built code and passing local tests do not
 establish milestone completion.
@@ -9,7 +9,7 @@ establish milestone completion.
 | --- | --- | --- |
 | 0. Contracts and deployment inventory | Complete | Live runtime/source/cron/storage metadata and the shared PostgreSQL/source/marker contracts are recorded in [milestone0/README.md](milestone0/README.md); unresolved later acceptance gates have owners. |
 | 1. Observe-only eligibility | Complete | Expanded clock/protection/calendar fixtures and five-lead read-only comparison; explicit unknown counts, zero pilot candidates and no backlog admission. See [milestone1/README.md](milestone1/README.md). |
-| 2. QA admission | Inactive; awaiting user advancement and its own acceptance; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
+| 2. QA admission | Active; implementation and local verification done; policy/deployment/live acceptance pending | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
 | 3–7 | Deferred | Do not advance until every preceding milestone has met its acceptance gates. Qualified-ready work additionally requires Joe/Anthony's written criteria. |
 
 The earlier milestone 3 disposition/timer planners are retained as inactive preliminary
@@ -45,10 +45,10 @@ DOCUMENTATION_MAP.md were read. The immutable audit ledger is never written or b
 1. Require a fresh, approved, unexpired proposal; explicit new-release cutoff,
    allowlist and maximum admission count; complete owner/deal/calendar protection
    evidence; a named QA rep; and resolved policy/integration gates.
-2. Take the shared owner's `Store.serialized()` outer lock, then PostgreSQL pilot
+2. Take the shared owner's PostgreSQL `PostgresStore.serialized()` tenant fence, then QA pilot
    budget and lead locks. Recheck current eligibility under those locks.
 3. Persist the original closer, actual owner interval/event, source snapshot,
-   explicit target deal, represented person, deadline and exact intended changes in
+   explicit target deal, both acquisition/Entry Source snapshots, represented person, actual admission start, deadline and exact intended changes in
    the CRM admission journal **before changing any owner**. One ownership event has
    one release identity, independent of manual/timer triggers or policy revisions.
 4. Acquire only `qa` with token `releaseId` in the shared store. The bridge exposes
@@ -83,25 +83,24 @@ reporting connection as a journal writer without verifying its separate permissi
 
 ## Shared hold and QA queue
 
-**Milestone 0 production decision:** all actual hosts will share PostgreSQL
-`crm_workflow_control` and the tenant-level session fence recorded in
-`milestone0/contract.json`. The existing SQLite bridge described below is local test
-evidence only; replacing it with that production fence belongs to milestone 2.
+The QA bridge now consumes the shared owner's hash-pinned **PostgresStore** and the
+agreed tenant session advisory lock across local/Railway hosts. It offers only read
+and QA-acquire operations; it cannot clear SMS-rest or any hold. Missing schemas,
+unknown writer intents, changed module hashes and unavailable state fail closed.
+Expiry is a due timer, not permission to clear. SQLite is no longer the QA adapter.
 
-`shared_hold_bridge.py` imports the SMS owner's exact hash-pinned module. Its child
-process holds the shared SQLite/file lock across the whole admission, including
-PostgreSQL intent commits and Close readbacks. The tested local prototype uses one persistent host/volume. Production requires the
-agreed PostgreSQL adapter and common tenant fence across local and Railway writers.
-The QA journal locks alone do not coordinate with SMS. Existing tests exercise the
-local shared module and independent processes; they do not certify that new production
-integration.
+The source contract is implemented: acquisition channel stays intact (including
+null); existing Entry Source Webinar, including external/WWWS, maps to Anthony;
+explicit other known origins map to Mike. Unknown/conflicting origin stays held.
 
-`qaQueueQuery(qaRepId)` builds QA's dedicated Close filter from designated owner plus
-`STH1 qa`. Ordinary dial queues exclude all STH1 holds. The queue has not been created
-or published. Durable holds also protect an admission whose Close projection fails;
-outbound dispatchers must consult the common gate immediately before dispatch.
-Shared opportunity owner/status writers and the deployed hourly HOT worker need
-explicit coordination evidence. Their production code and schedules are preserved.
+`qaQueueQuery(qaRepId)` supplies the dedicated Close filter; it has not been published.
+`readQaWorklist` also exposes pending/recovery episodes whose owner transfer is not
+yet visible in Close. `inspectQaEpisode` is read-only and offers no automatic retry.
+
+Production schemas, final shared module pin, grants and deployed writer acknowledgements
+remain unproved. Candidate migration files are not startup migrations. See
+[milestone2/README.md](milestone2/README.md) and `milestone2/writer-readiness.json`.
+The owner-since worker and existing hourly HOT schedule remain unchanged.
 
 ## Available routing and timers
 
@@ -127,40 +126,29 @@ every admission plan; any later booking integration must enforce that exclusion.
 
 ## Bounded read-only preview and gates
 
-**Milestone 1 closure:** the fresh five-lead read at 16:43 UTC used 27 Close GETs
-and no history/data writes. Three leads are blocked below 30 days and two have a
-headline unknown decision; all five retain exception-policy unknowns and two also
-retain unknown calendar-status holds. All 30 direct source comparisons passed.
-Exact proposed changes are `[]`; pilot candidates and executable admissions are
-zero. See `evidence/milestone1-review-20261021-final/report.md` and the closure
-record in `milestone1/README.md`. This current observe-only preview is independent
-of the older gated QA-admission preview described below.
+The Milestone 2 refresh reads five near-30-day current owner intervals using 28 Close
+GETs and a TLS-verified, repeatable-read/read-only transaction. It adds Entry Source,
+scan freshness and exact-lead unfinished/error ownership-worker protection. No event
+history, immutable ledger read/write or production data mutation occurred.
 
-The October 21 sample read five owner intervals closest to 30 days, through an existing
-read-only, repeatable-read Lakebase transaction and 27 Close GETs. No history requests,
-CRM mutations or production database data writes occurred. Decisions: two unknown,
-three blocked. Two triggers preceded observation and remain untouched backlog; three
-were not yet due. Every sampled shared acquisition-source value was blank.
+Results: three blocked, two unknown, zero executable admissions. The protected won
+record receives no proposed changes. The two unknown records show gated field mappings;
+QA owner IDs/deadlines remain unresolved. Acquisition values are blank and preserved;
+observed Entry Sources map to Mike. Webinar/Anthony is covered by fixtures.
 
-Private local review artifacts are under `evidence/review-20261021/` (HTML, JSON and
-manifest), with source identity and exact native IDs in
-`evidence/live-20261021-r2/raw.json`. They are ignored by Git because they contain CRM
-identities. The preview contains exact gated before/after values where mappings are
-known; QA owner IDs and deadlines remain unresolved. It is not an executable pilot
-packet and cannot authorize release. No launch cutoff or pilot allowlist was invented.
+Private current artifacts: `evidence/milestone2-review-20261021-final-v2/preview.html` and
+`preview.json`; input/source identity: `evidence/milestone2-live-20261021/raw.json`.
+The fresh storage check confirms both new control schemas remain absent. **Proposed
+production changes are [] and production activation is OFF.**
 
-| Gate | Required evidence |
-| --- | --- |
-| QA assignee/absence coverage | Named QA user and staffing approval; booking exclusion of original closer retained. |
-| Calendar | Holiday list, entry-day counting, cutoff and proposal freshness limit; five business days in America/Chicago. Native `declined-by-org` meeting evidence remains conservative/unknown until calendar semantics are agreed. |
-| Exceptions | Joe's written policy/evidence adapter; 14-day maximum and single extension remain unapproved proposals. |
-| Shared acquisition source | User confirmed all webinar-origin leads, including WWWS/external, use Anthony. Preserve acquisition channel and read/freeze existing Entry Source for origin as recorded in milestone0/field-manifest.json. The QA prototype must adopt that contract in milestone 2; missing/conflicting origin stays held. |
-| Hold deployment | Selected persistent store/host, reviewed permanent-marker retention and exact shared module revision. No SMS-rest hold may be cleared. |
-| Writer coordination | Deployed assigners, opportunity/lead reconcilers, HOT worker, dial lists and outbound dispatchers acknowledge the common lock/hold contract. Candidate shared source alone is insufficient. |
-| Durable admission runtime | Review/apply the separately scoped candidate journal schema; verify write permissions, restarts, exact-lead proof reads, ownership-worker freshness and recovery operations. No schema has been applied to production. |
-| Pilot | Approve new-release cutoff, explicit lead allowlist, exact fresh changes and maximum admissions. Older manual Lost events and overdue clocks remain backlog. |
-| Manual Lost | Trusted manual-event identity, actor, timestamp and owner interval; current Lost status alone is insufficient. |
-| Downstream | Actual existing-tier intake acknowledgement, next-event registration/occurrence resolver and webinar follow-up owner. |
+Milestone 2 cannot close until QA staffing, Chicago calendar, Joe's written exception
+policy/evidence, freshness/marker/pilot approvals, schema/grant installation and all
+writer deployment/quiescence receipts are resolved, followed by one approved controlled
+admission and independent readback/replay. See the complete gate table in
+[milestone2/README.md](milestone2/README.md). No milestone 3 work was advanced.
+
+Historical Milestone 1 closure and its separate five-lead comparison remain in
+`milestone1/README.md`; its acceptance does not authorize a live release.
 
 ## Remaining PRD milestones
 
@@ -177,40 +165,17 @@ No qualification, cash attribution, reporting taxonomy or payment definition is 
 
 ## Verification and operation
 
-Earlier milestone 2 prototype validation: **82 tests passed across six files, zero skipped/failed**. Strict
-TypeScript checking, emitted build and Python compilation passed. The composed admission
-test uses the real shared hold store and PostgreSQL journal with a simulated Close
-transport; it verifies original-closer capture, all three steps and zero-write replay.
-See `verification.json`; this is not a production admission certificate.
+Milestone 2: **145 tests passed across 10 files, zero failed/skipped**. TypeScript
+checking/build and Python compilation passed. Actual PostgreSQL holds/journal/fences
+and the admission coordinator are exercised with simulated Close responses, including
+concurrent complete admissions, zero-write replay, new meeting/won races and uncertain
+writes. This is local evidence; production admission remains unproved.
 
-Milestone 1 focused acceptance and affected regressions: **98 tests passed across
-six files, zero skipped/failed**; TypeScript check/build and Python compilation
-passed. See `milestone1/validation.json`. The inactive journal/bridge integration
-suites were not rerun as part of milestone 1.
+See `milestone2/validation.json` and its README for pinned test commands, read-only
+preview/preflight, pause and recovery instructions. Tests require a local-only
+PostgreSQL Unix socket and the exact candidate shared-module SHA; they cannot fall back
+to production. Existing credentials are used only by explicitly invoked read-only
+collectors/preflight. No account, migration, schedule or deployment was created.
 
-Use the existing installed dependencies, or install the exact versions in package.json.
-`npm run check` performs strict TypeScript checking; `npm run build` emits the package.
-The tests require a **local-only** PostgreSQL Unix socket under
-`/private/tmp/lane1-qa-pg-*` on port 55439 and `QA_SHARED_HOLD_MODULE` pointing to the
-reviewed shared module. Missing test services fail instead of silently skipping tests or
-falling back to production. The SQL candidate is applied only to that local fixture.
-
-```sh
-QA_TEST_PG_SOCKET=/private/tmp/lane1-qa-pg-20261021/socket \
-QA_SHARED_HOLD_MODULE='/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/workflow_holds.py' \
-npm test
-npm run check
-npm run build
-```
-
-`read_qa_sample.py --output <new-directory> --limit 5` reads only current evidence using
-existing environment credentials. It has no apply option. It requires the existing
-Python automation environment (`psycopg`, `requests`). Render a saved bounded sample:
-
-```sh
-npm run preview -- --input evidence/live-20261021-r2/raw.json --output evidence/new-review
-```
-
-Pause by withholding admission activation/approval; leave existing holds and journal
-records intact. Recovery is read-only reconciliation followed by a separately reviewed
-action; there is no blind resume, automatic rollback, hold expiry-clear or backlog seed.
+Earlier evidence (`verification.json`, `milestone1/validation.json`) is historical at
+its recorded source revision; it is not a certificate for the new runtime.

@@ -1,7 +1,7 @@
 {
   "contract_path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/WORKFLOW_HOLDS.md",
   "module_path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/workflow_holds.py",
-  "module_sha256": null,
+  "module_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9",
   "hold_workflow": "qa",
   "token": "releaseId",
   "permanent_marker": "[STL1 lane1_release <releaseId>]",
@@ -9,9 +9,9 @@
   "outer_serialization": "Session advisory lock hashtextextended(company_id + \"/\" + organization_id,0), shared across local and Railway writers.",
   "production_store_selected": true,
   "writer_acknowledgements_verified": false,
-  "cross_host_adapter_available": "Candidate owned by SMS session; not deployed or certified for QA.",
+  "cross_host_adapter_available": "QA bridge now consumes the shared PostgresStore and exact tenant fence; local integration proved, production module/deployment remains provisional.",
   "permanent_marker_acknowledged": true,
-  "contract_version": "milestone0-production-amendment-20261021",
+  "contract_version": "milestone2-postgres-candidate-20261021",
   "local_tested_module_sha256": "f9b10128a031964c7854bf17793ada5913ec4e77ea4bdebbedb51acaadd9ea59",
   "module_observed_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9",
   "final_reviewed_production_pin_required": true,
@@ -19,8 +19,11 @@
   "production_schema": "crm_workflow_control",
   "production_store_installed": false,
   "shared_hold_contract_agreed": true,
-  "qa_bridge_production_compatible": false,
+  "qa_bridge_production_compatible": true,
   "qa_bridge_replacement_milestone": 2,
   "source_contract_manifest": "milestone0/field-manifest.json",
-  "production_activation": false
+  "production_activation": false,
+  "qa_bridge_implemented": true,
+  "production_certified": false,
+  "candidate_tested_module_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9"
 }

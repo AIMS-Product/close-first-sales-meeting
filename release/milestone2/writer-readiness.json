@@ -1,0 +1,99 @@
+{
+  "status": "unresolved_for_production",
+  "source_scope": "Read-only inspection of SMS session candidate worktree, not deployed runtime certification.",
+  "shared_module_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9",
+  "other_session_reply": "The shared hold module is still provisional; its production integrations are not yet certified.",
+  "sources": [
+    {
+      "source": "sync_lead_owner_to_opp.py",
+      "sha256": "26897cd76a33d646469ab9431dfd0493c40e4df89fd2d1a2aea919dcff551f36",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "sync_opp_lead_status.py",
+      "sha256": "b64c35aa56b9e997d01aa068801b8977447f28d957275756972f178830bae50b",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "lane2_state.py",
+      "sha256": "17213c4adac64e3abb139978fc08451c82493f63cdf720233616c8b7a80dffd8",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "assign_lane2_leads.py",
+      "sha256": "da11ce8df2ce870c354a27e28102ab2d036f855764b4749bb8fa4d4a37728389",
+      "source_observation": "transitive_lane2_state_candidate",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "assign_setter_leads.py",
+      "sha256": "183b99a5823fba6ea087d0cd1aa6a81a9ee7df157b58640f77f3b8dffc650fa9",
+      "source_observation": "transitive_lane2_state_candidate",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "assign_tlg_leads.py",
+      "sha256": "39b55c3500807eba46756c5c25ce66ca7d346811a41a6df33fc955573846821a",
+      "source_observation": "transitive_lane2_state_candidate",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "update_lane2_reassignment.py",
+      "sha256": "64704e86391134caea7b88e47f07b14124080df4830ea621aaa1ff296b01bba6",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "update_lost_deals.py",
+      "sha256": "a2f9afa5825eb4e7e8a34f483c88cd6685a4fbb819f3b79b7d2ebad6d191a1af",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "update_sales_lane.py",
+      "sha256": "13d348f7437027a4b58934321d08f81ded47f59cf3ff5889504715f99eb08066",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "no_show_recovery.py",
+      "sha256": "b1f1582719cf9e36eb4d8e000adbb8d490820c5e79a27a28a7fafd56e7a69b9b",
+      "source_observation": "no_hook_observed",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "outcome_sync.py",
+      "sha256": "d772ef3e6459ed2501621bc42461800a9038c51d6c7952f37c23a465c0ce3ba0",
+      "source_observation": "no_hook_observed",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "create_lane2_views.py",
+      "sha256": "8ce3c5cb20ff91f085f658c8dcffcfe2505bf2a2dda5510576e03f9b431bba3c",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "vp_end_release.py",
+      "sha256": "377d77dc7c14dbd72dfa0cceb25a2de577babae713818d3f7777ed2ee7f57ce4",
+      "source_observation": "owner_clear_removed_in_candidate",
+      "deployed_guard_certified": false
+    },
+    {
+      "source": "close_status_reader.py",
+      "sha256": "51c5faf7b18525f9ede76480d3707394d1b945fe172fd49616dd39eea2c5dfc3",
+      "source_observation": "direct_candidate_hook",
+      "deployed_guard_certified": false
+    }
+  ],
+  "required_unresolved": [
+    "Production adoption or explicit quiescence for all 15 manifest writers",
+    "no_show_recovery.py and outcome_sync.py have no direct shared hook observed",
+    "HOT adapter exists in candidate close_status_reader.py; deployed worker adoption is unproved",
+    "Provider-side sales dispatch/queues and final reviewed module pin remain unverified"
+  ],
+  "production_changes": 0
+}

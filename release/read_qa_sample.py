@@ -17,10 +17,13 @@ FIELDS = {
     'owner': 'cf_gOfS9pFwext58oberEegLyix8hZzeHrxhCZOVh3P3rd',
     'since': 'cf_2tuoNM0K9ND9na49hMsj02KI7732MuKSiFX2thJuIgU',
     'source': 'cf_HyxM8Psr8ZjrabqeR8hqAf4XtTArArHaAyHRvsrCwm1',
+    'origin': 'cf_FI1V2Zw8M0aoSg7yJKJo0wb8NbRU8LafnkgHrpLcfYA',
     'batch': 'cf_IruzyS5PO4dZsOKGQSYb4r7PhOEpw1C82FN17ZlmkQy',
     'override': 'cf_6PnYz6aaAkLzHMU3Faxz7kFurBEfadqlfGiBgfhjaVC',
 }
-SQL = '''select o.lead_id,o.owner_id,o.event_id,o.since_at,o.verified_at
+SQL = '''select o.lead_id,o.owner_id,o.event_id,o.since_at,o.verified_at,
+ exists(select 1 from app.close_owner_since_queue q where q.company_id=o.company_id and q.lead_id=o.lead_id
+        and (q.completed_at is null or q.error_code is not null)) ownership_unfinished
  from app.close_owner_since_current o
  where o.company_id=%s and o.owner_id=any(%s)
  order by abs(extract(epoch from (o.since_at + interval '30 days' - current_timestamp))),o.lead_id
@@ -89,6 +92,8 @@ def main():
             if not ids or len(ids) != len(set(ids)):
                 raise ValueError('Authoritative closer roster missing or ambiguous')
             proofs = connection.execute(SQL, (COMPANY, ids, args.limit)).fetchall()
+            scan = connection.execute('select scanned_through from app.close_owner_since_scan where company_id=%s',
+                                      (COMPANY,)).fetchone()
     definitions = {key: get('/custom_field/lead/' + field + '/') for key, field in FIELDS.items()}
     for key, field in definitions.items():
         if field.get('organization_id') != ORG or field.get('id') != FIELDS[key]:
@@ -112,8 +117,9 @@ def main():
     output = {'companyId': COMPANY, 'organizationId': ORG, 'fields': FIELDS, 'definitions': definitions,
               'statuses': status, 'closerIds': ids, 'databaseIdentity': identity,
               'ownershipQuerySha256': hashlib.sha256(SQL.encode()).hexdigest(), 'rows': evidence,
+              'ownershipScanAt': scan['scanned_through'] if scan else None,
               'httpTrace': trace, 'closeMutationRequests': 0, 'databaseDataWrites': 0,
-              'historyRequests': 0, 'scope': 'at most five current owner intervals closest to 30 days; diagnostic only'}
+              'historyRequests': 0, 'scope': 'at most five current owner intervals closest to 30 days; exact-lead operational queue protection; diagnostic only'}
     root.joinpath('raw.json').write_text(json.dumps(output, default=str, indent=2))
     print(json.dumps({'sampled': len(evidence), 'closeGetRequests': len(trace), 'closeMutations': 0,
                       'databaseDataWrites': 0, 'historyRequests': 0}))

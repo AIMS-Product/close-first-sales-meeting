@@ -21,7 +21,7 @@ function reader(failMeetings = false, changeSource = false, legacyWon = false) {
       status_id: legacyWon ? 'stat_ZA4DFlp3JeGCpqLVoQxIEGfd3WNxAqdM5RrHQrzrpm6' : 'stat_open' }], has_more: false }))
   })
   const close = new CloseReleaseReader('test', 'orga_test', request, async () => {}, 0)
-  return new QaSnapshotReader(close, { ownerFieldId: 'cf_owner', sinceFieldId: 'cf_since', sourceFieldId: 'cf_source',
+  return new QaSnapshotReader(close, { ownerFieldId: 'cf_owner', sinceFieldId: 'cf_since', sourceFieldId: 'cf_source', originFieldId: 'cf_origin',
     batchFieldId: 'cf_batch', overrideFieldId: 'cf_override', eligibility: policy.eligibility },
     new Map([['stat_open','active']]), async () => sample().release.ownershipProof, async () => ({ state: 'none' }))
 }

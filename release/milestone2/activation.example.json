@@ -1,0 +1,178 @@
+{
+  "approvalReference": null,
+  "sharedModuleSha256": null,
+  "journalSchemaVersion": null,
+  "storageReadinessReceipt": null,
+  "maximumEvidenceAgeMs": null,
+  "ownershipTrackingPreservedReceipt": null,
+  "hotSchedulePreservedReceipt": null,
+  "companyId": "88a28173-2a61-4cbb-92ea-f6b8be4592f3",
+  "organizationId": "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC",
+  "writers": [
+    {
+      "writer": "sync_lead_owner_to_opp",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "sync_opp_lead_status",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "lane2_state",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "assign_lane2_leads",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "assign_setter_leads",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "assign_tlg_leads",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "update_lane2_reassignment",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "update_lost_deals",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "update_sales_lane",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "no_show_recovery",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "outcome_sync",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "create_lane2_views",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "vp_end_release",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "hourly_hot_maintenance",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    },
+    {
+      "writer": "external_sales_dispatch",
+      "mode": "unresolved",
+      "runtimeRevision": null,
+      "sharedModuleSha256": null,
+      "tenantFence": null,
+      "receipt": null,
+      "verifiedAt": null,
+      "quiescedUntil": null,
+      "backend": null
+    }
+  ]
+}

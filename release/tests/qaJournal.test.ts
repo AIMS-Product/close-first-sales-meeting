@@ -1,13 +1,15 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect, vi } from 'vitest'
-import { readFile, mkdtemp } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import pg from 'pg'
 import { PgAdmissionJournal } from '../src/release/qaJournal.js'
 import { admitQa, type AdmissionPort } from '../src/release/qaAdmission.js'
 import { plan, at, policy, sample } from './qaFixtures.js'
 import { SharedHoldBridge } from '../src/release/sharedHoldBridge.js'
-import { CoordinatedCloseAdmissionPort } from '../src/release/qaClosePort.js'
+import { sharedFixture, resetHolds, pgPlan, pgSample, pgActivation, TENANT_ORG } from './qaPgFixture.js'
+import { admitQaCoordinated } from '../src/release/qaCoordinator.js'
+import { planAdmission } from '../src/release/qaAdmission.js'
+import { qaStoragePreflight } from '../src/release/qaStoragePreflight.js'
+import { inspectQaEpisode,readQaWorklist } from '../src/release/qaRecovery.js'
 
 // Explicit local-only database required; never fall back to credentials or production.
 describe('transactional QA journal', () => {
@@ -17,10 +19,11 @@ describe('transactional QA journal', () => {
     const host = process.env.QA_TEST_PG_SOCKET
     if (!host?.startsWith('/private/tmp/lane1-qa-pg-')) throw new Error('local_qa_test_database_required')
     pool = new pg.Pool({ host, database: 'postgres', port: 55439, user: process.env.USER, max: 5 })
+    await pool.query('drop schema if exists crm_release cascade')
     await pool.query(await readFile(new URL('../sql/001_qa_journal.sql', import.meta.url), 'utf8'))
     journal = new PgAdmissionJournal(pool)
   })
-  beforeEach(async () => { await pool.query('truncate crm_release.action,crm_release.episode') })
+  beforeEach(async () => { await pool.query('truncate crm_release.action,crm_release.episode,crm_release.pilot') })
   afterAll(async () => { await pool?.end() })
   function harness() {
     const writes: unknown[] = []
@@ -68,6 +71,52 @@ describe('transactional QA journal', () => {
     const second = plan('lead_two')
     await expect(admitQa(second, journal, h.port, { ...h.authorization, approvedPreviewDigest: second.digest }, () => Date.parse(at))).rejects.toThrow('pilot_admission_budget_exhausted')
   })
+  it('does not reset the pilot admission budget when policy version changes', async () => {
+    const h=harness();await admitQa(h.proposal,journal,h.port,h.authorization,()=>Date.parse(at))
+    const second=planAdmission(sample('lead_two'),{...policy,version:'new-policy-same-pilot'},at)
+    await expect(admitQa(second,journal,h.port,{...h.authorization,approvedPreviewDigest:second.digest},()=>Date.parse(at)))
+      .rejects.toThrow('pilot_admission_budget_exhausted')
+  })
+  it('enforces the total Close write budget independently of the lead limit', async () => {
+    const h=harness();h.proposal=planAdmission(sample(),{...policy,maximumAdmissions:2},at)
+    h.authorization.approvedPreviewDigest=h.proposal.digest
+    await admitQa(h.proposal,journal,h.port,h.authorization,()=>Date.parse(at))
+    const second=planAdmission(sample('lead_two'),{...policy,maximumAdmissions:2},at)
+    await expect(admitQa(second,journal,h.port,{...h.authorization,approvedPreviewDigest:second.digest},()=>Date.parse(at)))
+      .rejects.toThrow('pilot_close_write_budget_exhausted')
+    expect(h.writes).toHaveLength(3)
+  })
+  it('journals actual admission entry and rejects a deadline boundary crossed after preview', async () => {
+    const h=harness();const actual=Date.parse(at)+1000
+    await admitQa(h.proposal,journal,h.port,h.authorization,()=>actual)
+    const row=(await pool.query('select qa_entered_at,qa_deadline from crm_release.episode')).rows[0]
+    expect(row.qa_entered_at.toISOString()).toBe(new Date(actual).toISOString())
+    expect(row.qa_deadline.toISOString()).toBe(h.proposal.deadline)
+    await pool.query('truncate crm_release.action,crm_release.episode,crm_release.pilot')
+    const observed='2026-10-21T21:59:59.000Z'
+    const snapshot={...sample(),capturedAt:observed,ownershipScanAt:observed}
+    const proposal=planAdmission(snapshot,{...policy,calendar:{...policy.calendar!,countEntryDay:true}},observed)
+    await expect(admitQa(proposal,journal,h.port,{...h.authorization,approvedPreviewDigest:proposal.digest},()=>Date.parse(observed)+2000))
+      .rejects.toThrow('admission_deadline_changed_refresh_preview')
+    expect((await pool.query('select count(*)::int n from crm_release.episode')).rows[0].n).toBe(0)
+  })
+  it('checks candidate storage readiness without performing DDL or data writes', async () => {
+    const holds=await sharedFixture(pool)
+    const readiness=await qaStoragePreflight(pool,{database:'postgres',companyId:policy.companyId,organizationId:TENANT_ORG,localFixture:true})
+    expect(readiness).toMatchObject({ready:true,schemaVersion:'2',dataWrites:0})
+    expect(holds.databaseName).toBe('postgres')
+  })
+  it('makes uncertain recovery inspection read-only, retains the hold and offers no automatic retry', async () => {
+    const h=harness();h.port.write=async()=>{throw new Error('transport_timeout')}
+    await expect(admitQa(h.proposal,journal,h.port,h.authorization,()=>Date.parse(at))).rejects.toThrow()
+    const report=await inspectQaEpisode(pool,{companyId:policy.companyId,organizationId:policy.eligibility.organizationId,
+      releaseId:h.proposal.releaseId,eligibility:policy.eligibility,readFresh:async()=>sample()})
+    expect(report).toMatchObject({state:'recovery',recordedCompleted:0,requiresOperatorReview:true,holdClearAuthorized:false,
+      providerWrites:0,databaseDataWrites:0,proposedChanges:[]})
+    expect(report.actions[0].status).toBe('intent')
+    const work=await readQaWorklist(pool,{companyId:policy.companyId,organizationId:policy.eligibility.organizationId,qaRepId:'user_qa',limit:10})
+    expect(work[0]).toMatchObject({original_closer_id:'user_closer',state:'recovery',entry_source:'Webinar',represented_person:'Anthony'})
+  })
   it('rejects concurrent claims using separate PostgreSQL sessions', async () => {
     const h = harness()
     await journal.withLeadLock(h.proposal, async () => {
@@ -89,19 +138,20 @@ describe('transactional QA journal', () => {
     expect(h.writes).toHaveLength(0)
     expect((await pool.query('select count(*)::int n from crm_release.episode')).rows[0].n).toBe(0)
   })
-  it('composes the real shared lock/store, journal and guarded Close adapter through verified QA admission', async () => {
-    const modulePath = process.env.QA_SHARED_HOLD_MODULE!
-    if (!modulePath?.endsWith('/workflow_holds.py')) throw new Error('reviewed_shared_hold_module_required')
-    const root = await mkdtemp('/private/tmp/lane1-qa-composed-')
-    const holds = { python: '/usr/bin/python3', modulePath,
-      moduleSha256: createHash('sha256').update(await readFile(modulePath)).digest('hex'), databasePath: root + '/holds.sqlite' }
-    execFileSync(holds.python, ['-c', `import importlib.util,sys
-spec=importlib.util.spec_from_file_location('h',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-s=m.Store(sys.argv[2]);s.close()`, modulePath, holds.databasePath])
-    const h = harness(); const current = sample()
+  it.each(['none','future_meeting','won_deal','timeout_after_write'])
+    ('composes PostgreSQL holds, journal and guarded Close transport with %s', async fault => {
+    const holds = await sharedFixture(pool)
+    await resetHolds(pool)
+    const h = harness(); h.proposal = pgPlan(holds)
+    h.authorization.approvedPreviewDigest = h.proposal.digest
+    const current = pgSample()
+    let putCount=0
     const request = vi.fn<typeof fetch>().mockImplementation(async (url, options) => {
       const path = new URL(url as string).pathname
       if (options?.method === 'PUT') {
+        putCount++
+        expect((await pool.query('select original_closer_id,state from crm_release.episode')).rows[0])
+          .toEqual({original_closer_id:'user_closer',state:'pending'})
         const payload = JSON.parse(String(options.body))
         if (path.includes('/opportunity/')) {
           current.targetStatusId = payload.status_id; current.release.deals[0].statusType = 'lost'
@@ -112,21 +162,34 @@ s=m.Store(sys.argv[2]);s.close()`, modulePath, holds.databasePath])
           if (payload['custom.cf_owner']) { current.release.ownerId = payload['custom.cf_owner']; current.release.sinceAt = at }
           current.leadRevision = new Date(Date.parse(current.leadRevision) + 1).toISOString()
         }
+        if(putCount===1 && fault==='future_meeting') current.release.meetings=[{id:'acti_new',leadId:'lead_one',startsAt:'2026-10-22T15:00:00Z',endsAt:null,status:'upcoming',source:'calendar'}]
+        if(putCount===1 && fault==='won_deal') current.release.deals[0].statusType='won'
+        if(putCount===1 && fault==='timeout_after_write') throw new Error('network_timeout')
         return new Response('{}')
       }
       if (path.includes('/custom_field/')) {
         const id = path.split('/').at(-2)!
-        return new Response(JSON.stringify({ id, organization_id: 'orga_test', accepts_multiple_values: false,
-          type: { cf_owner: 'user', cf_batch: 'text', cf_source: 'choices' }[id] }))
+        return new Response(JSON.stringify({ id, organization_id: TENANT_ORG, accepts_multiple_values: false,
+          type: { cf_owner: 'user', cf_batch: 'text', cf_source: 'choices', cf_origin: 'choices' }[id] }))
       }
       return new Response(JSON.stringify({ data: path.includes('/status/opportunity/') ?
-        [{ id: 'stat_opp_lost', organization_id: 'orga_test', type: 'lost', pipeline_id: 'pipe_sales' }] :
-        [{ id: 'stat_lost', organization_id: 'orga_test', label: 'Lost' }] }))
+        [{ id: 'stat_opp_lost', organization_id: TENANT_ORG, type: 'lost', pipeline_id: 'pipe_sales' }] :
+        [{ id: 'stat_lost', organization_id: TENANT_ORG, label: 'Lost' }] }))
     })
-    const execute = () => SharedHoldBridge.locked(holds, h.proposal, async bridge =>
-      admitQa(h.proposal, journal, new CoordinatedCloseAdmissionPort(h.proposal, policy.eligibility, bridge,
-        async () => structuredClone(current), 'test', request), h.authorization, () => Date.parse(at)))
-    expect(await execute()).toBe('qa')
+    const execute = () => admitQaCoordinated({plan:h.proposal,journal,holds,authorization:h.authorization,
+      eligibility:{...policy.eligibility,organizationId:TENANT_ORG},activation:pgActivation(h.proposal),
+      readFresh:async()=>structuredClone(current),apiKey:'test',request,clock:()=>Date.parse(at)})
+    if(fault!=='none') {
+      await expect(execute()).rejects.toThrow()
+      expect((await pool.query('select original_closer_id,state,completed from crm_release.episode')).rows)
+        .toEqual([{original_closer_id:'user_closer',state:'recovery',completed:0}])
+      expect((await pool.query('select workflow,token from crm_workflow_control.sales_hold')).rows)
+        .toEqual([{workflow:'qa',token:h.proposal.releaseId}])
+      await expect(execute()).rejects.toThrow('release_requires_reconciliation')
+      expect(putCount).toBe(1)
+      return
+    }
+    expect(await Promise.all([execute(),execute()])).toEqual(['qa','qa'])
     expect(current.release.ownerId).toBe('user_qa')
     expect(current.release.deals[0].ownerId).toBe('user_qa')
     expect(current.batchValue).toContain('[STR1 sms_reactivation older]')

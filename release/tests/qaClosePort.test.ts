@@ -11,7 +11,7 @@ function harness(targetType = 'lost') {
     let data: object
     if (path.includes('/custom_field/')) {
       const id = path.split('/').at(-2)!
-      data = { id, organization_id: 'orga_test', type: { cf_owner: 'user', cf_batch: 'text', cf_source: 'choices' }[id], accepts_multiple_values: false }
+      data = { id, organization_id: 'orga_test', type: { cf_owner: 'user', cf_batch: 'text', cf_source: 'choices', cf_origin: 'choices' }[id], accepts_multiple_values: false }
     } else if (path.includes('/status/opportunity/')) {
       data = { data: [{ id: 'stat_opp_lost', type: targetType, pipeline_id: 'pipe_sales', organization_id: 'orga_test' }] }
     } else data = { data: [{ id: 'stat_lost', label: 'Lost', organization_id: 'orga_test' }] }

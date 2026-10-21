@@ -9,7 +9,8 @@ describe('QA admission proposal', () => {
     const result = plan()
     expect(result.gates).toEqual([])
     expect(result.originalCloserId).toBe('user_closer')
-    expect(result.sourceValue).toBe('Webinar')
+    expect(result.sourceValue).toBe('Facebook Ads')
+    expect(result.originValue).toBe('Webinar')
     expect(result.representedPerson).toBe('Anthony')
     expect(result.deadline).toBe('2026-10-28T22:00:00.000Z')
     expect(result.changes).toHaveLength(3)
@@ -17,8 +18,8 @@ describe('QA admission proposal', () => {
     expect(result.changes[1].after).toEqual({ status_id: 'stat_opp_lost', user_id: 'user_qa' })
     expect(result.changes[2].after).toEqual({ status_id: 'stat_lost', 'custom.cf_owner': 'user_qa' })
   })
-  it('maps approved other acquisition source to Mike', () => {
-    expect(planAdmission({ ...sample(), sourceValue: 'Other' }, policy, at).representedPerson).toBe('Mike')
+  it('maps an explicit other entry origin to Mike while preserving acquisition', () => {
+    expect(planAdmission({ ...sample(), originValue: 'Typeform' }, policy, at).representedPerson).toBe('Mike')
   })
   it.each([
     ['qaRepId', null], ['qaStaffingApproval', null], ['calendar', undefined], ['calendarApproval', null],
@@ -29,7 +30,7 @@ describe('QA admission proposal', () => {
     expect(planAdmission(sample(), { ...policy, [key]: value }, at).executable).toBe(false)
   })
   it('holds unknown source, other holds, malformed markers, stale owner/revision and backlog', () => {
-    for (const patch of [{ sourceValue: null }, { holds: null }, { holds: [{ owner: 'sms_rest', reason: 'rest' }] },
+    for (const patch of [{ originValue: null }, { holds: null }, { holds: [{ owner: 'sms_rest', reason: 'rest' }] },
       { batchValue: '[STH1 malformed]' }, { capturedAt: '2026-10-20T15:00:00Z' }])
       expect(planAdmission({ ...sample(), ...patch }, policy, at).executable).toBe(false)
     expect(planAdmission(sample(), { ...policy, eligibility: { ...policy.eligibility, pilotCutoff: '2026-10-21T15:00:01Z' } }, at).gates)
