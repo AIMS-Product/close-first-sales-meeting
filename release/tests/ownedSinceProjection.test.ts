@@ -57,6 +57,7 @@ describe('V1 owned-since date coordinator', () => {
     (a: DateActivation) => { a.maximumPlanAgeMs = 0 },
     (a: DateActivation) => { a.maximumOwnershipScanAgeMs = 0 },
     (a: DateActivation) => { a.maximumSourceAgeMs = 0 },
+    (a: DateActivation) => { a.sharedControlMode = 'skip' as DateActivation['sharedControlMode'] },
   ])('does not start writes with missing approval/cutover/scope/budget %#', async mutate => {
     const h = harness(); mutate(h.activation)
     await expect(applyOwnedSince(h.plan, h.activation, h.ports)).rejects.toThrow()

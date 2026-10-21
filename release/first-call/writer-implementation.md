@@ -1,15 +1,17 @@
 # V1 first-call date writer — candidate implementation
 
-October 21, 2026. Built locally; production migration, deployment, configuration and
-date writes remain OFF. This slice completes the available date-writer code before
-returning to QA admission. It does not advance routing or later milestones.
+October 21, 2026. The date-control schema is now installed and the three-lead worker
+settings are staged. Railway rejected deployment during its platform outage; the
+new worker is not running and no Close dates have changed. See the current
+[pilot rollout record](pilot-rollout.md). QA admission and later milestones remain gated.
 
 ## What changed
 
 The existing ownership worker retains its original assignment event/time. Its isolated
 candidate branch can delegate the displayed Current Owner Since field for an approved
-allowlist of at most five leads and verified closer IDs. Non-closers, non-pilot leads
-and unassignment keep the prior behavior. No existing setting or running service changed.
+allowlist of at most five leads, verified closer IDs and exact ownership events.
+Non-closers, non-pilot leads, later ownership events and unassignment keep the prior
+behavior. The new worker is not deployed; only its four delegation settings are staged.
 
 The CRM automation reuses the tested first-call resolver and existing Python meeting
 classification. `hasVerifiedAssignment` separates genuine ownership proof from the
@@ -25,6 +27,9 @@ strict, so it cannot accidentally authorize the new QA clock.
 - The existing shared tenant fence followed by the ownership worker's lead lock.
   Any shared hold, including expired SMS rest, or uncertain shared write blocks it.
   This component only reads shared control tables; it never clears holds.
+  An explicit date-only mode before shared-store installation requires the entire
+  shared schema to be absent, rechecked before intent and final verification.
+  It rejects an installed, partial or empty store; default shared-store checks remain.
 - Fresh complete native calendar/deal reads, current ownership/queue/scan checks,
   protected-won handling and datetime-field schema verification. Independent readback
   verifies the same date, first-call identity and ownership after writing.
@@ -35,8 +40,9 @@ strict, so it cannot accidentally authorize the new QA clock.
 The candidate SQL in `../sql/003_owned_since_projection.sql` creates two mutable
 control tables with forced company/org RLS and limited grants to the existing runtime
 role. A trigger preserves the pinned first-call identity and original assignment facts.
-It does not touch the immutable ledger or existing ownership tables. No production
-DDL or grants were run; use the already authorized schema-owner migration path later.
+It does not touch the immutable ledger or existing ownership tables. This exact SQL
+passed a rollback-only rehearsal and was installed through the existing authorized
+schema owner. Actual limited runtime-role grants and forced RLS were independently read back.
 
 ## Concrete packet and runtime boundary
 
@@ -65,7 +71,9 @@ not a release launch cohort.
 
 ## Verification
 
-All 230 CRM tests passed across 14 files; all 241 gateway tests passed across 23 files.
+The initial candidate passed 230 CRM tests across 14 files and 241 gateway tests
+across 23 files. The subsequent date-only mode passed 236 CRM tests; the event-bound
+worker again passed all 241 gateway tests.
 CRM type check/build, scoped worker TypeScript build, changed-worker-file lint and Python
 compilation passed. PostgreSQL integration proved committed intents, stable pins,
 zero-write replay, uncertain-write reconciliation, limited-role RLS/grants, fixed write
@@ -75,13 +83,13 @@ The private PostgreSQL fixture was stopped afterward. See `writer-validation.jso
 
 ## Remaining gates
 
-1. Install the reviewed control tables/grants and verify the actual runtime role.
-   Local fixture/RLS proof does not certify production permissions.
-2. Deploy and configure only the ownership worker's reviewed pilot delegation. Obtain
-   a receipt matching the precise lead and closer scope before enabling the CRM writer.
-3. The SMS owner has acknowledged that ownership generations must use genuine event/time
-   evidence. Its shared guard migration is **not implemented or production-certified**.
-   Do not independently edit its files or treat that acknowledgment as a deployment receipt.
+1. Date schema installation and actual runtime permission readback are complete.
+2. Deploy only the ownership worker's reviewed pilot delegation once Railway resumes
+   accepting builds. Obtain a receipt matching the precise lead, closer and event scope
+   before enabling the CRM writer. Settings alone are not a deployment receipt.
+3. The date-only pilot can precede uninstalled shared workflows under the enforced
+   absence mode. Shared guard compatibility remains necessary before later shared/QA
+   activation; it does not block this absent-store date pilot. No shared files were edited.
 4. The user authorized step 1 (deploy/verify the three-lead date pilot) on October 21.
    Refresh the exact date packet and verify that the approved changes still match before
    cutover/writes. Shared compatibility and storage/deployment receipts remain mandatory. The packet only

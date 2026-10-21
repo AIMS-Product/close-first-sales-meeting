@@ -44,5 +44,25 @@
     "non_closer_behavior": "Existing assignment-date behavior preserved",
     "production_activation": false,
     "shared_guard_migration_certified": false
+  },
+  "date_only_pilot": {
+    "authority": "User: ignore the other session just focus on our work",
+    "status": "Independent of uninstalled shared workflows; enforced native schema absence",
+    "shared_store_installed": false,
+    "shared_files_edited": false,
+    "activation_mode": "absent_date_pilot",
+    "locks": [
+      "existing common company/org tenant advisory lock",
+      "genuine ownership-worker lead advisory lock"
+    ],
+    "absence_rechecked": [
+      "fence entry",
+      "before intent",
+      "before verification"
+    ],
+    "installed_or_partial_store": "Blocks absent mode; require compatible shared integration",
+    "schema_installation": "Only crm_release date-control tables; no shared schema",
+    "does_not_certify_qa_or_sms": true,
+    "rollout": "first-call/pilot-rollout.md"
   }
 }

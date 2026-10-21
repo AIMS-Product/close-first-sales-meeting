@@ -52,6 +52,70 @@ describe('durable owned-since pins, write intents and shared exclusion', () => {
     })
     expect(h.writeDate).not.toHaveBeenCalled()
   })
+  it('blocks absent-store mode even when the installed shared store is empty', async () => {
+    const h = create()
+    await expect(applyOwnedSince(h.plan,{...h.activation,sharedControlMode:'absent_date_pilot'},h.ports))
+      .rejects.toThrow('shared_control_installed_requires_integration')
+    expect(h.writeDate).not.toHaveBeenCalled()
+  })
+  it('allows only date writes before shared-store installation and replays with no PUT', async () => {
+    const h = create()
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try {
+      const authorization = {...h.activation,sharedControlMode:'absent_date_pilot' as const}
+      expect(await applyOwnedSince(h.plan,authorization,h.ports)).toEqual({state:'verified',writes:1})
+      expect(await applyOwnedSince(h.plan,authorization,h.ports)).toEqual({state:'verified',writes:0})
+      expect(h.writeDate).toHaveBeenCalledOnce()
+      expect(h.raw.rows[0].lead['custom.cf_owner']).toBe('user_closer')
+      expect(h.raw.rows[0].lead['custom.cf_batch']).toBe('Keep this text')
+    } finally {
+      await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')
+    }
+  })
+  it('never uses absent-store mode to bypass an expired SMS hold', async () => {
+    const h = create()
+    await pool.query(`insert into crm_workflow_control.sales_hold values
+      ($1,'sms_rest','keep-this-token','2026-01-01','2026-01-02','{}')`,[h.plan.leadId])
+    await expect(applyOwnedSince(h.plan,{...h.activation,sharedControlMode:'absent_date_pilot'},h.ports))
+      .rejects.toThrow('shared_control_installed_requires_integration')
+    expect((await pool.query('select token from crm_workflow_control.sales_hold')).rows[0].token).toBe('keep-this-token')
+    expect(h.writeDate).not.toHaveBeenCalled()
+  })
+  it('stops before intent if a shared store appears during the fresh read', async () => {
+    const h = create(); let restored = false
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try {
+      h.ports.readFresh = vi.fn(async () => {
+        await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')
+        restored = true
+        return structuredClone(h.raw)
+      })
+      await expect(applyOwnedSince(h.plan,{...h.activation,sharedControlMode:'absent_date_pilot'},h.ports))
+        .rejects.toThrow('shared_control_installed_requires_integration')
+      expect(h.writeDate).not.toHaveBeenCalled()
+      expect((await pool.query('select * from crm_release.owned_since_action')).rowCount).toBe(0)
+    } finally {
+      if (!restored) await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')
+    }
+  })
+  it('retains recovery if a shared store appears after the date PUT', async () => {
+    const h = create(); let restored = false
+    const original = h.writeDate.getMockImplementation()!
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try {
+      h.writeDate.mockImplementationOnce(async plan => {
+        await original(plan)
+        await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')
+        restored = true
+      })
+      await expect(applyOwnedSince(h.plan,{...h.activation,sharedControlMode:'absent_date_pilot'},h.ports))
+        .rejects.toThrow('shared_control_installed_requires_integration')
+      expect(h.writeDate).toHaveBeenCalledOnce()
+      expect((await pool.query('select state from crm_release.owned_since_action')).rows[0].state).toBe('recovery')
+    } finally {
+      if (!restored) await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')
+    }
+  })
   it('uses the genuine owner worker lead lock as well as the common fence', async () => {
     const h = create(); const client = await pool.connect()
     const key = `owner-since|${h.plan.companyId}|${h.plan.leadId}`

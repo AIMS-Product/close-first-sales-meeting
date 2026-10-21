@@ -4,6 +4,11 @@ October 21, 2026. The user narrowed V1 to the first scheduled closer-call date,
 then the persistent Lead Batch release tag and designated QA ownership at 30 days.
 Later routing, education, compensation and reporting remain tracked and deferred.
 
+**Latest:** the date-control tables are installed and the exact three-lead worker
+settings are staged. Railway's platform outage blocked deployment, so no Close dates
+have changed. See [the current pilot rollout](pilot-rollout.md). Osheana Mitchell is
+the verified designated QA rep; QA follows successful date-pilot verification.
+
 ## Delivered
 
 - `firstCallClock.ts` proposes the scheduled first-call date within the genuine current
@@ -48,13 +53,13 @@ read-only evidence can be refreshed with `read_qa_sample.py --sample-from ... --
 
 The [date-writer candidate is now built](writer-implementation.md): durable per-stint
 pins, shared locks/hold protection, one-field writes, readback and recovery, plus the
-ownership worker's bounded delegation option. None of it has been activated.
+ownership worker's bounded delegation option. Date control tables/settings are ready;
+the new worker and Close date writes have not been activated.
 
-1. Coordinate the existing date writer and shared guards before changing the existing
-   Close field's meaning. Current production still writes assignment time; SMS/shared
-   guards still use that value as a generation fence. Do not edit those shared files
-   independently or clear SMS-rest holds.
-2. Install and verify the built first-call pin/intent control tables. Replacement-ID
+1. Deploy the existing date worker's exact pilot delegation after Railway's build pause.
+   The date-only pilot enforces absence of the uninstalled shared store; later shared/QA
+   activation requires compatible guards. Do not edit shared files or clear SMS-rest holds.
+2. The first-call pin/intent tables are installed and permissions verified. Replacement-ID
    mapping remains held until a trusted adapter exists; no alternative appointment is
    selected as a shortcut.
 3. Amend and revalidate the existing milestone 2 journal, fresh-read guards and admission
@@ -64,7 +69,7 @@ ownership worker's bounded delegation option. None of it has been activated.
    in milestone 2, including Joe exceptions, new-release cutoff/allowlist and competing
    writer readiness. Refresh the exact records before any approved write.
 
-All production writes/activation remain OFF. Historical milestone 0–2 evidence remains
+Close lead writes and QA activation remain OFF. Historical milestone 0–2 evidence remains
 valid for its recorded assignment-clock versions; this date-preview proof is not
 production writer, cutover, QA handoff or milestone 2 acceptance.
 

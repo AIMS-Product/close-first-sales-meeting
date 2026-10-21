@@ -1,0 +1,90 @@
+{
+  "verified_on": "2026-10-21",
+  "status": "implementation_verified_rollout_blocked_by_external_provider",
+  "tests": {
+    "crm": {
+      "passed": 236,
+      "failed": 0,
+      "skipped": 0,
+      "files": 14
+    },
+    "gateway": {
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0,
+      "files": 23
+    }
+  },
+  "checks": {
+    "crm_typescript": "passed",
+    "crm_build": "passed",
+    "worker_scoped_build": "passed",
+    "worker_changed_file_lint": "passed",
+    "python_compilation": "passed",
+    "production_schema_rollback_rehearsal": "passed",
+    "production_schema_install_and_runtime_permission_readback": "passed"
+  },
+  "worker_revision": "0bcea9b856a8ead378e6b7d9b874a3252ffd11e3",
+  "worker_deployed": false,
+  "running_worker_deployment": "0f48aa2a-5720-4384-9b5f-451f04ece144",
+  "production_schema_installations": 1,
+  "created_date_control_tables": 2,
+  "production_configuration_values_staged": 4,
+  "configuration_triggered_deployments": 0,
+  "worker_upload_attempts": 1,
+  "upload_result": "Deploys have been paused temporarily",
+  "provider_incident": "https://status.railway.com/incident/QH8L8B3E",
+  "production_close_write_attempts": 0,
+  "production_date_write_intents": 0,
+  "qa_admissions": 0,
+  "shared_schema_installed": false,
+  "shared_files_edited": false,
+  "sms_activation": false,
+  "new_schedules": [],
+  "history_requests": 0,
+  "ledger_writes": 0,
+  "preview": {
+    "sample_leads": 5,
+    "date_proposals": 3,
+    "same_semantics_as_approved": true,
+    "close_get_requests": 28,
+    "captured_at": "2026-10-21T20:43:11.914048+00:00",
+    "path": "../evidence/owned-since-pilot-20261021-review/preview.html"
+  },
+  "live_source_comparison": {
+    "prior": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+    "current": "e15b86ca61dbd6f410a9e031c8480b17bd716dee",
+    "changed_paths": [
+      "followups_state_cache.json",
+      "state_cache.json"
+    ],
+    "automation_code_changed": false
+  },
+  "pending": [
+    "Successful worker deployment and exact configuration receipt",
+    "Fresh semantic comparison of the same approved date plans",
+    "Three bounded date writes with independent readback and zero-write replay",
+    "Persistence check after the genuine owner worker scan; then return to QA admission"
+  ],
+  "files": {
+    "src/release/ownedSinceProjection.ts": "78c78dfb387d3da3c0f6c48a1774aa40801bbbce0d8bd4bff1884495132cdfb6",
+    "src/release/ownedSinceJournal.ts": "057a0ff20216cd50b8db145d47d44f35370d9bcec1d342b2c422ffd6c5c9571d",
+    "src/release/ownedSinceRuntime.ts": "dadb86a51bbb264aef3a28e1fa5328f7259f2baad81b1a05e04c63dca9c7bd9f",
+    "sql/003_owned_since_projection.sql": "14ad2c371ec67262ad77d5040f1005524f9b57f1d37d418ba6034bb2837bf9a6",
+    "first-call/install_date_schema.py": "a54b8a8d7859a9e91ad7bf35af742a8e1c02a6728614a5de805691afff67e777",
+    "tests/ownedSinceJournal.test.ts": "74e21f85fa63673d88383ee13826f4850577822b44b1c6a63fdccb11ecd34029",
+    "tests/ownedSinceProjection.test.ts": "c86898f22b96e3f8fd1b96e58975df0335a396850beec7cb5d52ac2cb297f4f8",
+    "evidence/owned-since-date-only-tests-20261021-final.json": "c7a0452644d54d6d1157a49e26fd0463852d73872614a858d8b436710c2ad036",
+    "evidence/owned-since-pilot-20261021-review/gateway-tests.json": "800b4d0ae8df33a7ede17646717b1dacd9247b47c306dafb875d7acb831789ab",
+    "evidence/owned-since-pilot-20261021-review/date-plans.json": "ddf3f8aaf1445acea90752a0897bf1f0ed6fbc97e3650883085bd63c3018eaf1",
+    "evidence/owned-since-pilot-20261021-review/approval-comparison.json": "eb213fff0b0b9a79609c4e15cb25a2b010561e5bf746ced4ed499ae134408088",
+    "evidence/owned-since-pilot-20261021-review/preview.html": "966fa08f542ef219213630e743b5c2216b62f9ec4a2de2f8f2291be17892fd69",
+    "evidence/owned-since-pilot-20261021-review/preview.json": "f044cc8e22457ec381f53fa77a7b1f3c7c42a7dff7f4672ad32c8cf9c2e0a5cb",
+    "evidence/owned-since-pilot-20261021-review/deployment-source.json": "8808d9bcb4591ca1f219c73d4d828fc00f3b8b211c2c3c4a0ddec8fba8cc98f5",
+    "evidence/owned-since-pilot-20261021-review/worker-configure.json": "80d2f9d0734f8fde6f28461ae6e6de3a0f0f5abcde01182e8b8479b546ca74c3",
+    "evidence/owned-since-pilot-20261021-review/worker-deploy.json": "3d364f18ec98dfa47e6222b9cb0a458a6d1b5b87aa9216433c9463db28cc35c8",
+    "evidence/owned-since-pilot-20261021-review/blocked-rollout-readback.json": "3f9ec2ee67d33c768ced8ad128ef3a538c5ace05361f8131b7276fc7ee39c1d7",
+    "evidence/owned-since-pilot-20261021-preflight/schema-rehearsal.json": "8f22e977bfb7d15bf09f8087e988ab63da386b26e68d4e09279367170b9ee9d4",
+    "evidence/owned-since-pilot-20261021-preflight/schema-install.json": "990bb6c237f7e3c4c84fdef99e843809c56d81af11efab916d506403f441797f"
+  }
+}

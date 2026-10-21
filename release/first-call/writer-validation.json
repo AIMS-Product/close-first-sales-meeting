@@ -67,5 +67,7 @@
     "Worker deployment and exact delegation-scope receipt",
     "Shared/SMS genuine-ownership guard migration and deployment receipt",
     "Approval of the exact date cutover; QA identity and later release gates remain open"
-  ]
+  ],
+  "record_scope": "Historical candidate proof before approved date schema/settings work; latest state in date-only-validation.json",
+  "latest_record": "date-only-validation.json"
 }

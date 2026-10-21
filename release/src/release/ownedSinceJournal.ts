@@ -1,17 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Pool, PoolClient } from 'pg'
-import type { DateActivation, DateJournal, OwnedSincePlan } from './ownedSinceProjection.js'
+import type { DateActivation, DateJournal, DateSharedControlMode, OwnedSincePlan } from './ownedSinceProjection.js'
 
 export class PgOwnedSinceJournal implements DateJournal {
-  private readonly context = new AsyncLocalStorage<PoolClient>()
+  private readonly context = new AsyncLocalStorage<{ client: PoolClient; sharedControlMode: DateSharedControlMode }>()
   constructor(private readonly pool: Pool) {}
   private client() {
-    const client = this.context.getStore()
-    if (!client) throw new Error('date_projection_fence_required')
-    return client
+    const context = this.context.getStore()
+    if (!context) throw new Error('date_projection_fence_required')
+    return context.client
   }
   private scope(plan: OwnedSincePlan) { return [plan.companyId, plan.organizationId, plan.leadId, plan.ownerEventId] }
-  async withFence<T>(plan: OwnedSincePlan, run: () => Promise<T>): Promise<T> {
+  async withFence<T>(plan: OwnedSincePlan, run: () => Promise<T>, sharedControlMode: DateSharedControlMode = 'required'): Promise<T> {
     const client = await this.pool.connect()
     const acquired: string[] = []
     try {
@@ -23,13 +23,8 @@ export class PgOwnedSinceJournal implements DateJournal {
         if (locked.rows[0]?.locked !== true) throw new Error('date_projection_writer_busy')
         acquired.push(key)
       }
-      const tenant = await client.query("select value from crm_workflow_control.workflow_meta where key='tenant'")
-      if (tenant.rows.length !== 1 || tenant.rows[0].value !== `${plan.companyId}/${plan.organizationId}`)
-        throw new Error('shared_control_tenant_mismatch')
-      const held = await client.query('select 1 from crm_workflow_control.sales_hold where lead_id=$1 limit 1', [plan.leadId])
-      const uncertain = await client.query("select 1 from crm_workflow_control.workflow_write where lead_id=$1 and state='uncertain' limit 1", [plan.leadId])
-      if (held.rowCount || uncertain.rowCount) throw new Error('shared_hold_or_uncertain_write_blocks_date_projection')
-      return await this.context.run(client, run)
+      await this.verifySharedControl(client, plan, sharedControlMode)
+      return await this.context.run({ client, sharedControlMode }, run)
     } finally {
       try {
         for (const key of acquired.reverse()) await client.query('select pg_advisory_unlock(hashtextextended($1,0))', [key])
@@ -37,6 +32,22 @@ export class PgOwnedSinceJournal implements DateJournal {
         client.release()
       } catch (error) { client.release(true); throw error }
     }
+  }
+  private async verifySharedControl(client: PoolClient, plan: OwnedSincePlan, mode: DateSharedControlMode) {
+    if (mode === 'absent_date_pilot') {
+      // Date-only rollout before shared workflows are installed. Never ignore an
+      // installed schema, partial store, hold or uncertain shared write.
+      const shared = await client.query("select to_regnamespace('crm_workflow_control')::text as schema")
+      if (shared.rows[0]?.schema !== null) throw new Error('shared_control_installed_requires_integration')
+      return
+    }
+    if (mode !== 'required') throw new Error('date_shared_control_mode_invalid')
+    const tenant = await client.query("select value from crm_workflow_control.workflow_meta where key='tenant'")
+    if (tenant.rows.length !== 1 || tenant.rows[0].value !== `${plan.companyId}/${plan.organizationId}`)
+      throw new Error('shared_control_tenant_mismatch')
+    const held = await client.query('select 1 from crm_workflow_control.sales_hold where lead_id=$1 limit 1', [plan.leadId])
+    const uncertain = await client.query("select 1 from crm_workflow_control.workflow_write where lead_id=$1 and state='uncertain' limit 1", [plan.leadId])
+    if (held.rowCount || uncertain.rowCount) throw new Error('shared_hold_or_uncertain_write_blocks_date_projection')
   }
   async pin(plan: OwnedSincePlan) {
     const result = await this.client().query(`select first_call_activity_id from crm_release.owned_since_pin
@@ -51,6 +62,7 @@ export class PgOwnedSinceJournal implements DateJournal {
   }
   async begin(plan: OwnedSincePlan, activation: DateActivation) {
     const client = this.client()
+    await this.verifySharedControl(client,plan,this.context.getStore()!.sharedControlMode)
     await client.query('begin')
     try {
       const uncertain = await client.query(`select 1 from crm_release.owned_since_action where company_id=$1
@@ -76,6 +88,7 @@ export class PgOwnedSinceJournal implements DateJournal {
     } catch (error) { await client.query('rollback'); throw error }
   }
   async verified(plan: OwnedSincePlan) {
+    await this.verifySharedControl(this.client(),plan,this.context.getStore()!.sharedControlMode)
     const result = await this.client().query(`update crm_release.owned_since_action set state='verified',
       verified_at=clock_timestamp(),recovery_reason=null where company_id=$1 and organization_id=$2 and plan_digest=$3`,
     [plan.companyId, plan.organizationId, plan.digest])

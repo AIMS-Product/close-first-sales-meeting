@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "User authorized deploying/verifying the three-lead date pilot and designated Osheana Mitchell as QA. Active Close identity verified. Live read-only preflight confirms the existing worker/HOT deployments remain unchanged and required pin/action/shared control tables are absent. SMS owning session reports a direct no-edits instruction; narrow compatibility responsibility requested from user. Production writes/activation remain OFF. Complete date pilot before QA admission amendment; no milestone 3 advancement.",
+  "execution_checkpoint": "Approved date pilot is prepared but not complete: two mutable date-control tables installed/verified and four exact-stint worker settings staged. Worker upload rejected by Railway platform deployment pause; original worker remains current. Refreshed exact five-lead preview matches all three approved date plans semantically. Zero Close lead writes and zero QA admissions. Osheana Mitchell verified as QA. Date-only mode enforces absent shared store without editing other-session files. Complete deployment, date readback and zero-write replay before QA amendment; no milestone 3 advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -92,11 +92,16 @@
     "date_writer_implementation": "first-call/writer-implementation.md",
     "date_writer_validation": "first-call/writer-validation.json",
     "date_writer_code_available": true,
-    "ownership_worker_candidate_revision": "1b7f0eb8cb3b41b8fef6408e411c277977804a7b",
+    "ownership_worker_candidate_revision": "0bcea9b856a8ead378e6b7d9b874a3252ffd11e3",
     "shared_guard_migration_certified": false,
     "qa_assignee_manifest": "milestone2/qa-assignee.json",
     "date_pilot_authorized": true,
-    "date_pilot_status": "Authorized; not deployed/applied. Shared ownership guard compatibility and control-table installation remain gates."
+    "date_pilot_status": "blocked_by_railway_platform_deployment_pause",
+    "date_writer_schema_installed": true,
+    "date_worker_settings_staged": true,
+    "date_only_shared_mode": "absent_date_pilot",
+    "date_pilot_rollout": "first-call/pilot-rollout.md",
+    "date_pilot_validation": "first-call/date-only-validation.json"
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",

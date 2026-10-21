@@ -4,6 +4,7 @@ import { buildFirstCallPreview, type FirstCallEvidence } from './firstCallPrevie
 import type { FirstCallInput, FirstCallClock } from './firstCallClock.js'
 
 export type FirstCallPins = Record<string, FirstCallInput['pinned']>
+export type DateSharedControlMode = 'required' | 'absent_date_pilot'
 export interface OwnedSincePlan {
   companyId: string; organizationId: string; pilotId: string; leadId: string
   ownerId: string; ownerEventId: string; assignedAt: string
@@ -18,9 +19,10 @@ export interface DateActivation {
   approvalReference: string | null
   ownershipWorker: { revision: string | null; coordinationReceipt: string | null; delegatedLeadIds: string[]; delegatedCloserIds: string[] }
   sharedAssignmentFenceReceipt: string | null
+  sharedControlMode?: DateSharedControlMode
 }
 export interface DateJournal {
-  withFence<T>(plan: OwnedSincePlan, run: () => Promise<T>): Promise<T>
+  withFence<T>(plan: OwnedSincePlan, run: () => Promise<T>, sharedControlMode?: DateSharedControlMode): Promise<T>
   pin(plan: OwnedSincePlan): Promise<FirstCallInput['pinned']>
   find(plan: OwnedSincePlan): Promise<'intent' | 'verified' | 'recovery' | null>
   begin(plan: OwnedSincePlan, activation: DateActivation): Promise<void>
@@ -72,6 +74,8 @@ export function dateActivationGates(plan: OwnedSincePlan, activation: DateActiva
   const { digest: supplied, ...content } = plan
   if (digest(content) !== supplied || !activation.approvedPlanDigests.includes(supplied)) gates.push('date_plan_not_approved')
   if (!activation.approvalReference || !activation.sharedAssignmentFenceReceipt) gates.push('date_cutover_not_approved')
+  if (activation.sharedControlMode !== undefined && !['required','absent_date_pilot'].includes(activation.sharedControlMode))
+    gates.push('date_shared_control_mode_invalid')
   if (plan.companyId !== activation.companyId || plan.organizationId !== activation.organizationId ||
       plan.pilotId !== activation.pilotId) gates.push('date_activation_scope_mismatch')
   if (!activation.leadIds.includes(plan.leadId) || activation.leadIds.length > 5 || !activation.leadIds.length ||
@@ -143,7 +147,7 @@ export async function applyOwnedSince(plan: OwnedSincePlan, activation: DateActi
       await ports.journal.recovery(plan, error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : 'date_write_outcome_unknown')
       throw error
     }
-  })
+  }, activation.sharedControlMode)
 }
 
 /** Reconcile an uncertain prior date write using reads only; never PUT or roll back. */
@@ -155,5 +159,5 @@ export async function reconcileOwnedSince(plan: OwnedSincePlan, activation: Date
     assertFresh(plan, await ports.readFresh(plan), plan.after, activation, ports.now())
     await ports.journal.verified(plan)
     return { state: 'verified', writes: 0 } as const
-  })
+  }, activation.sharedControlMode)
 }
