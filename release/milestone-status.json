@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Approved date pilot is prepared but not complete: two mutable date-control tables installed/verified and four exact-stint worker settings staged. Worker upload rejected by Railway platform deployment pause; original worker remains current. Refreshed exact five-lead preview matches all three approved date plans semantically. Zero Close lead writes and zero QA admissions. Osheana Mitchell verified as QA. Date-only mode enforces absent shared store without editing other-session files. Complete deployment, date readback and zero-write replay before QA amendment; no milestone 3 advancement.",
+  "execution_checkpoint": "Full read-only date audit delivered before release planning: 67,329 actual owner/date records, all 5,165 active-closer leads reconciled; 1,533 scheduled-date replacements, 1,933 unset clocks, 1,134 review holds and 565 protected records. Native inactive-owner count discrepancy of one retained explicitly; no guessed ID/date. Independent deal checks 54/54 match. No date/owner/status/tag/hold/config/schema/ledger changes by audit. Original date-pilot deployment remains last blocked by Railway; 3,466 bulk recommendations are not approved to execute. Complete and verify the date step before QA to Osheana; no milestone 3 advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -101,7 +101,25 @@
     "date_worker_settings_staged": true,
     "date_only_shared_mode": "absent_date_pilot",
     "date_pilot_rollout": "first-call/pilot-rollout.md",
-    "date_pilot_validation": "first-call/date-only-validation.json"
+    "date_pilot_validation": "first-call/date-only-validation.json",
+    "full_date_audit": {
+      "requested_on": "2026-10-21",
+      "scope": "Full returned owner/date population and complete active-closer cohort; read-only",
+      "summary": "audit/README.md",
+      "private_report": "evidence/full-owned-since-audit-20261021/report.html",
+      "enumerated_date_records": 67329,
+      "current_closer_leads": 5165,
+      "first_call_date_replacements": 1533,
+      "unset_until_booking_or_replacement": 1933,
+      "hold_for_review": 1134,
+      "preserve_protected": 565,
+      "supported_recommendations": 3466,
+      "production_writes": 0,
+      "bulk_write_approval": false,
+      "native_non_closer_count_discrepancy": 1,
+      "closer_coverage_reconciled": true,
+      "backlog_admissions": 0
+    }
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",
