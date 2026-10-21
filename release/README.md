@@ -1,9 +1,22 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-Milestone 2 is implemented and tested locally. Milestone 3 has disposition and timer
-planners. Production admission, deployment, schedules, routing writes and activation
-are OFF. A real controlled admission and independent production readback/replay are
-still acceptance gates; local tests do not certify those operations.
+**Active milestone: 0 — contract and deployment inventory.** Per the user's October 21
+instruction, execution is strictly sequential: complete and record a milestone's
+acceptance before advancing to the next. Built code and passing local tests do not
+establish milestone completion.
+
+| Milestone | Execution status | What closes it |
+| --- | --- | --- |
+| 0. Contracts and deployment inventory | Active; incomplete | Verify deployed runtime/writers, select the durable control-store arrangement, reconcile the shared hold/source contracts, and finish the policy/field manifest with explicit owners for unresolved gates. |
+| 1. Observe-only eligibility | Awaiting milestone 0; existing implementation retained | Complete the required ownership/protection coverage and bounded production comparison against the agreed policy, with unknowns explicit and backlog excluded. |
+| 2. QA admission | Awaiting milestones 0–1; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
+| 3–7 | Deferred | Do not advance until every preceding milestone has met its acceptance gates. Qualified-ready work additionally requires Joe/Anthony's written criteria. |
+
+The earlier milestone 3 disposition/timer planners are retained as inactive preliminary
+work; further milestone 3 work is deferred. Production admission, deployment, schedules,
+routing writes and activation remain OFF. See `milestone-status.json` for the execution
+record. A real controlled admission and independent production readback/replay remain
+unproved; local tests do not certify those operations.
 
 This package lives on `codex/lane1-qa-admission`. It changes no shared assigner,
 reconciler, dial-view generator, hourly HOT maintenance, ownership worker or immutable
