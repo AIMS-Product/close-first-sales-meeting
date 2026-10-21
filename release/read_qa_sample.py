@@ -104,7 +104,10 @@ def main():
         meetings = pages('/activity/meeting/', {'lead_id': lead_id, '_fields': 'id,organization_id,lead_id,status,starts_at,ends_at,source'})
         deals = pages('/opportunity/', {'lead_id': lead_id, '_fields': 'id,organization_id,lead_id,user_id,pipeline_id,status_id,status_type'})
         fresh = get('/lead/' + lead_id + '/', {'_fields': requested_fields})
+        if fresh.get('id') != lead_id or fresh.get('organization_id') != ORG:
+            raise ValueError('Fresh lead scope mismatch')
         evidence.append({'proof': proof, 'lead': lead, 'fresh': fresh, 'meetings': meetings, 'deals': deals,
+                         'dealsComplete': True, 'meetingsComplete': True,
                          'capturedAt': datetime.now(timezone.utc).isoformat()})
     output = {'companyId': COMPANY, 'organizationId': ORG, 'fields': FIELDS, 'definitions': definitions,
               'statuses': status, 'closerIds': ids, 'databaseIdentity': identity,

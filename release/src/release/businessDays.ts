@@ -25,10 +25,13 @@ export function qaDeadline(enteredAt: string, calendar?: BusinessCalendar): stri
         new Date(`${holiday}T00:00:00Z`).toISOString().slice(0, 10) !== holiday)
       throw new Error('invalid_business_holiday')
   }
-  const entry = parts(new Date(utcTimestamp(enteredAt)))
+  const entryDate = new Date(utcTimestamp(enteredAt))
+  const entry = parts(entryDate)
   const localDay = `${entry['year']}-${entry['month']}-${entry['day']}`
   const day = new Date(`${localDay}T00:00:00Z`)
-  const beforeCutoff = `${entry['hour']}:${entry['minute']}:${entry['second']}` <= `${calendar.cutoff}:00`
+  const entryClock = `${entry['hour']}:${entry['minute']}:${entry['second']}`
+  const cutoffClock = `${calendar.cutoff}:00`
+  const beforeCutoff = entryClock < cutoffClock || (entryClock === cutoffClock && entryDate.getUTCMilliseconds() === 0)
   if (!calendar.countEntryDay || !beforeCutoff) day.setUTCDate(day.getUTCDate() + 1)
   let counted = 0
   for (;;) {

@@ -1,6 +1,6 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-**Milestone 0 inventory/contracts complete; Milestone 1 is next and has not started.** Per the user's October 21
+**Milestones 0 and 1 complete; stopped before Milestone 2.** Per the user's October 21
 instruction, execution is strictly sequential: complete and record a milestone's
 acceptance before advancing to the next. Built code and passing local tests do not
 establish milestone completion.
@@ -8,8 +8,8 @@ establish milestone completion.
 | Milestone | Execution status | What closes it |
 | --- | --- | --- |
 | 0. Contracts and deployment inventory | Complete | Live runtime/source/cron/storage metadata and the shared PostgreSQL/source/marker contracts are recorded in [milestone0/README.md](milestone0/README.md); unresolved later acceptance gates have owners. |
-| 1. Observe-only eligibility | Next; existing implementation retained, new validation not started | Complete the required ownership/protection coverage and bounded production comparison against the agreed policy, with unknowns explicit and backlog excluded. |
-| 2. QA admission | Awaiting milestone 1 and its own acceptance; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
+| 1. Observe-only eligibility | Complete | Expanded clock/protection/calendar fixtures and five-lead read-only comparison; explicit unknown counts, zero pilot candidates and no backlog admission. See [milestone1/README.md](milestone1/README.md). |
+| 2. QA admission | Inactive; awaiting user advancement and its own acceptance; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
 | 3–7 | Deferred | Do not advance until every preceding milestone has met its acceptance gates. Qualified-ready work additionally requires Joe/Anthony's written criteria. |
 
 The earlier milestone 3 disposition/timer planners are retained as inactive preliminary
@@ -29,10 +29,12 @@ The original temporary `/private/tmp/lane1-release-build` directory no longer ex
 `recovery.json` records the exact prior-session source patches recovered into this
 package: eligibility policy, complete paginated Close reader, business calendar,
 original preview runner and 37 original tests. Existing owner-since `fieldValue` and
-`utcTimestamp` helpers were reused. The restored policy is extended only with native
+`utcTimestamp` helpers were reused. The restored policy retains native
 deal status identity; the reader also explicitly protects the already documented
 legacy won status that Close types as active. The new preview path reads at most
 five current owner intervals; it does not run the older inventory-wide preview.
+Milestone 1 adds the explicit pilot-candidate result, additional evidence holds,
+calendar boundary checks and the independent bounded observe-only report.
 
 Source requirements remain the October 20 implementation plan and October 19 PRD in
 `/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/docs/`. Its AGENTS.md and
@@ -125,6 +127,15 @@ every admission plan; any later booking integration must enforce that exclusion.
 
 ## Bounded read-only preview and gates
 
+**Milestone 1 closure:** the fresh five-lead read at 16:43 UTC used 27 Close GETs
+and no history/data writes. Three leads are blocked below 30 days and two have a
+headline unknown decision; all five retain exception-policy unknowns and two also
+retain unknown calendar-status holds. All 30 direct source comparisons passed.
+Exact proposed changes are `[]`; pilot candidates and executable admissions are
+zero. See `evidence/milestone1-review-20261021-final/report.md` and the closure
+record in `milestone1/README.md`. This current observe-only preview is independent
+of the older gated QA-admission preview described below.
+
 The October 21 sample read five owner intervals closest to 30 days, through an existing
 read-only, repeatable-read Lakebase transaction and 27 Close GETs. No history requests,
 CRM mutations or production database data writes occurred. Decisions: two unknown,
@@ -166,11 +177,16 @@ No qualification, cash attribution, reporting taxonomy or payment definition is 
 
 ## Verification and operation
 
-Final local validation: **82 tests passed across six files, zero skipped/failed**. Strict
+Earlier milestone 2 prototype validation: **82 tests passed across six files, zero skipped/failed**. Strict
 TypeScript checking, emitted build and Python compilation passed. The composed admission
 test uses the real shared hold store and PostgreSQL journal with a simulated Close
 transport; it verifies original-closer capture, all three steps and zero-write replay.
 See `verification.json`; this is not a production admission certificate.
+
+Milestone 1 focused acceptance and affected regressions: **98 tests passed across
+six files, zero skipped/failed**; TypeScript check/build and Python compilation
+passed. See `milestone1/validation.json`. The inactive journal/bridge integration
+suites were not rerun as part of milestone 1.
 
 Use the existing installed dependencies, or install the exact versions in package.json.
 `npm run check` performs strict TypeScript checking; `npm run build` emits the package.

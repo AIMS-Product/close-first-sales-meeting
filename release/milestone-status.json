@@ -22,13 +22,19 @@
     },
     {
       "number": 1,
-      "status": "next_not_started",
+      "status": "complete",
       "existing_work": "Recovered planner and original tests; bounded five-record live diagnostic preview.",
-      "remaining": "Required ownership/protection coverage and bounded comparison against the agreed policy; explicit unknowns and no backlog admission."
+      "remaining": [],
+      "acceptance_scope": "Fixtures and bounded production comparison prove ownership/age boundaries, complete meeting/deal protections, unknown holds, Central calendar rules and no backlog admission. Observe-only; no production release approval.",
+      "closure_evidence": [
+        "milestone1/README.md",
+        "milestone1/validation.json",
+        "evidence/milestone1-review-20261021-final/report.md"
+      ]
     },
     {
       "number": 2,
-      "status": "awaiting_milestone_1_and_own_acceptance",
+      "status": "inactive_awaiting_user_advancement_and_own_acceptance",
       "existing_work": "Local QA admission/journal/hold implementation; simulated Close admission and replay tests.",
       "remaining": "Resolved admission prerequisites, approved executable preview, controlled production admission and independent readback/replay/recovery acceptance."
     },
@@ -54,7 +60,7 @@
       "status": "not_started_sequentially_gated"
     }
   ],
-  "last_completed_milestone": 0,
-  "next_milestone": 1,
-  "execution_checkpoint": "Milestone 0 inventory/contracts closed; no milestone 1 work started in this turn."
+  "last_completed_milestone": 1,
+  "next_milestone": 2,
+  "execution_checkpoint": "Milestone 1 observe-only acceptance closed with 98 focused tests and 30/30 bounded live source comparisons. Stopped before milestone 2; production activation off."
 }

@@ -1,0 +1,81 @@
+{
+  "milestone": 1,
+  "status": "complete_observe_only",
+  "verified_on": "2026-10-21",
+  "tests": {
+    "passed": 98,
+    "failed": 0,
+    "skipped": 0,
+    "files": 6,
+    "command": "vitest run tests/releasePreview.test.ts tests/milestone1.test.ts tests/boundedReleasePreview.test.ts tests/qaSnapshotReader.test.ts tests/qaAdmission.test.ts tests/qaClosePort.test.ts",
+    "report": "evidence/milestone1-final-tests.json",
+    "report_sha256": "884c5177fbfe4d0ffc3cc234571493c9d8c387398c9b7452337eb4521f4a9748",
+    "journal_and_shared_bridge_suites_rerun": false
+  },
+  "typescript_check": "passed",
+  "typescript_build": "passed",
+  "python_compile": "passed",
+  "live_summary": {
+    "mode": "milestone_1_observe_only",
+    "evaluated": 5,
+    "decisions": {
+      "blocked": 3,
+      "unknown": 2
+    },
+    "blockedReasons": {
+      "ownership_under_30_days": 3
+    },
+    "unknownReasons": {
+      "exception_policy_or_evidence_unconfirmed": 5,
+      "unknown_meeting_status": 2
+    },
+    "leadsWithUnknowns": 5,
+    "dueTriggers": 2,
+    "comparisonsPassed": 30,
+    "pilotCandidates": 0,
+    "executableAdmissions": 0,
+    "proposedChanges": [],
+    "pilotCutoff": null,
+    "productionActivation": false,
+    "closeGetRequests": 27,
+    "closeMutationRequests": 0,
+    "databaseDataWrites": 0,
+    "historyRequests": 0,
+    "scope": "At most five current owner intervals nearest 30 days. Diagnostic sample, not a population audit or launch cohort."
+  },
+  "evidence": {
+    "raw": "evidence/milestone1-live-20261021/raw.json",
+    "raw_sha256": "c85c2229fe20ee4fdc02e977423d208563ca8b9e798db89c82589b444c6d63a0",
+    "preview": "evidence/milestone1-review-20261021-final",
+    "manifest_sha256": "80c861320a80545fc733f4cb903af0bf712e9600fe12099df0fb31a772f937c1",
+    "source_identity": {
+      "database": "databricks_postgres",
+      "reader_role": "st_gateway_writer",
+      "read_only": "on",
+      "isolation": "repeatable read",
+      "captured_at": "2026-10-21 16:43:30.913084+00:00",
+      "source_snapshot": "11233212:11233212:"
+    },
+    "observed_from": "2026-10-21T16:43:32.335118+00:00",
+    "observed_through": "2026-10-21T16:43:33.963811+00:00"
+  },
+  "source_sha256": {
+    "src/release/releasePolicy.ts": "8a1f466f1161b76f975248588aaf2269bfd5f8513636cb0393b5f684bc26eeb0",
+    "src/release/closeReleaseReader.ts": "a74b4fb7c61aca8e68a64363af7028e3f21b1c0e166784cb94c0e2fc24a32b60",
+    "src/release/businessDays.ts": "77ca496b8c5a298ce800584cc44b424994dcdf88645c10311c0b75eb162a6b1f",
+    "src/release/boundedReleasePreview.ts": "a066fdb36cc3a69a8725640c0f2de760762187c0e9d054981e0c9d6a3ee24544",
+    "src/release/runReleasePreview.ts": "c0782e6a97d0cc39bec8be14a1d6a1986f77a18493e7be63c1381ea102779f23",
+    "read_qa_sample.py": "a7ac9b0804dced0e1b5f618cc7d066e24b8517a1100a962afe4e9255983095f2",
+    "tests/releasePreview.test.ts": "e3d4d8f8f8db2352f0632de8c77123425c16287f5c7efb2660cd853dbc03f840",
+    "tests/milestone1.test.ts": "abcd651ccd633b0331a27ed4e503828c066380ebc665f849e9f7a86a997c0274",
+    "tests/boundedReleasePreview.test.ts": "a2814b11d06229b5b27c38205172308eda7dff96cdf8bbdaa162986450b24a53",
+    "tests/qaSnapshotReader.test.ts": "79a6af0e16ffd5604d96e8891e3b2b48021c09a2d76e5d721055fcf8a917233b",
+    "tests/qaAdmission.test.ts": "c2b301688ba8397361d5272c1fd6f4d203dbc1d9718f3db17901c5e175b60aac",
+    "tests/qaClosePort.test.ts": "d6e111a53db50fb97555511ee9cca63350744ffcedc283f47043b2f1d85e7062"
+  },
+  "production_activation": false,
+  "immutable_ledger_reads": 0,
+  "immutable_ledger_writes": 0,
+  "milestone_2_advanced": false,
+  "scope_limit": "Fixtures plus a five-lead current-state comparison, not a full-population certification. Production policy/staffing/calendar/source/integration approvals remain milestone 2 prerequisites."
+}

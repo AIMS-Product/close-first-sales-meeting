@@ -71,6 +71,8 @@ export interface ReleaseResult {
   wouldPassWithoutExceptionPolicy: boolean
   pilot: 'cutoff_unset' | 'backlog_excluded' | 'new_release' | 'not_due'
   backlogAtObservation: boolean
+  /** Observe-only policy result, never permission to execute a release. */
+  pilotCandidate: boolean
 }
 
 function time(value: string | null | undefined): number | null {
@@ -109,6 +111,10 @@ export function evaluateRelease(
 
   if (!snapshot.dealsComplete) unknown.add('incomplete_deal_read')
   if (!snapshot.meetingsComplete) unknown.add('incomplete_meeting_read')
+  for (const [kind, rows] of [['deal', snapshot.deals], ['meeting', snapshot.meetings]] as const) {
+    if (rows.some(row => !row.id) || new Set(rows.map(row => row.id)).size !== rows.length)
+      unknown.add(`duplicate_or_missing_${kind}_identity`)
+  }
   if (snapshot.deals.some(deal => deal.leadId !== snapshot.leadId))
     unknown.add('deal_scope_mismatch')
   if (snapshot.meetings.some(meeting => meeting.leadId !== snapshot.leadId))
@@ -132,6 +138,8 @@ export function evaluateRelease(
     if (meeting.status === 'canceled') continue
     const starts = time(meeting.startsAt)
     const ends = time(meeting.endsAt)
+    if ((meeting.endsAt !== null && ends === null) || (starts !== null && ends !== null && ends < starts))
+      unknown.add('meeting_end_invalid')
     if (starts === null) {
       unknown.add('meeting_start_missing_or_invalid')
       continue
@@ -178,14 +186,15 @@ export function evaluateRelease(
   const decision: Decision = blocked.size ? 'blocked' : unknown.size ? 'unknown' : trigger ? 'eligible' : 'unknown'
   const cutoff = time(policy.pilotCutoff)
   if (policy.pilotCutoff !== null && cutoff === null) throw new Error('invalid_pilot_cutoff')
+  const pilot: ReleaseResult['pilot'] = !triggerAt ? 'not_due' : cutoff === null ? 'cutoff_unset' :
+    Date.parse(triggerAt) < cutoff ? 'backlog_excluded' : 'new_release'
   return {
     leadId: snapshot.leadId, ownerId: snapshot.ownerId, decision,
     blockedReasons: [...blocked].sort(), unknownReasons: [...unknown].sort(),
     targetDealId: target?.id ?? null, ownershipEventId: proof?.eventId ?? null,
     ownerSince: snapshot.sinceAt, ageDays: since === null ? null : (now - since) / 86400000,
     trigger, triggerAt, wouldPassWithoutExceptionPolicy: otherwiseClear,
-    pilot: !triggerAt ? 'not_due' : cutoff === null ? 'cutoff_unset' :
-      Date.parse(triggerAt) < cutoff ? 'backlog_excluded' : 'new_release',
+    pilot, pilotCandidate: decision === 'eligible' && pilot === 'new_release',
     backlogAtObservation: triggerAt !== null && Date.parse(triggerAt) < now,
   }
 }

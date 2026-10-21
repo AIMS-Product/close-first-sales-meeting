@@ -231,6 +231,8 @@ export async function runPreview(args: string[]): Promise<void> {
     readOnly: true, asOf, finishedAt: new Date().toISOString(), inventory: inventory.length, evaluated: evidence.length,
     completeInventoryEvaluated: evidence.length === inventory.length, activeLane1Closers: store.closerIds.length,
     decisions, blockedReasons: blocked, unknownReasons: unknown, byCloser,
+    leadsWithUnknowns: evidence.filter(row => row.result.unknownReasons.length > 0).length,
+    pilotCandidates: evidence.filter(row => row.result.pilotCandidate).length,
     passesKnownChecksExceptExceptionPolicy: evidence.filter(row => row.result.wouldPassWithoutExceptionPolicy).length,
     backlogAtObservation: evidence.filter(row => row.result.backlogAtObservation).length,
     pilotCutoff: policy.pilotCutoff, pilotAdmissionEnabled: false,
@@ -240,11 +242,11 @@ export async function runPreview(args: string[]): Promise<void> {
     httpAudit: reader.audit, databaseDataWrites: 0, policySha256: hash(policySource),
   }
   const detail = [csv(['lead_id', 'close_url', 'owner_id', 'decision', 'blocked_reasons', 'unknown_reasons', 'owner_since',
-    'age_days', 'target_deal_id', 'trigger', 'trigger_at', 'pilot_classification', 'overdue_at_observation', 'passes_except_exception_policy'])]
+    'age_days', 'target_deal_id', 'trigger', 'trigger_at', 'pilot_classification', 'pilot_candidate', 'overdue_at_observation', 'passes_except_exception_policy'])]
   for (const { result } of evidence) detail.push(csv([result.leadId, `https://app.close.com/lead/${result.leadId}/`, result.ownerId,
     result.decision, result.blockedReasons.join(';'), result.unknownReasons.join(';'), result.ownerSince,
     result.ageDays?.toFixed(3), result.targetDealId, result.trigger, result.triggerAt, result.pilot,
-    result.backlogAtObservation, result.wouldPassWithoutExceptionPolicy]))
+    result.pilotCandidate, result.backlogAtObservation, result.wouldPassWithoutExceptionPolicy]))
   const report = [
     '# Lane 1 release eligibility — read-only preview', '',
     `Observed against ${asOf}; completed ${summary.finishedAt}.`, '',
