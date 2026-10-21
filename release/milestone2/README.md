@@ -98,7 +98,7 @@ repeatable-read isolation. Both new control schemas are absent. No DDL or grants
 
 | Gate | Required next evidence |
 | --- | --- |
-| QA assignee and absence coverage | Anthony/designated operating owner confirms the QA rep and coverage; resolve/verify its existing Close identity. |
+| QA assignee and absence coverage | User designated Osheana Mitchell on October 21; matching active company/Close identity verified in `qa-assignee.json`. Absence coverage remains unresolved. |
 | Calendar | Approve Chicago holidays, entry-day counting and daily cutoff. No fixture calendar becomes a production default. |
 | Joe's exceptions | Written policy or written pilot-case decision plus a trusted evidence adapter. Reason/end-date, 14-day maximum and one extension remain unapproved proposals. |
 | Owner/manual-event evidence | Approve measurable scan/preview freshness limits. Early Lost also requires trusted human actor/event/time in the current owner's interval. |

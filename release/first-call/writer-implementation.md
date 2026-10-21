@@ -82,10 +82,13 @@ The private PostgreSQL fixture was stopped afterward. See `writer-validation.jso
 3. The SMS owner has acknowledged that ownership generations must use genuine event/time
    evidence. Its shared guard migration is **not implemented or production-certified**.
    Do not independently edit its files or treat that acknowledgment as a deployment receipt.
-4. Refresh the exact date packet and approve the actual cutover/writes. The packet only
+4. The user authorized step 1 (deploy/verify the three-lead date pilot) on October 21.
+   Refresh the exact date packet and verify that the approved changes still match before
+   cutover/writes. Shared compatibility and storage/deployment receipts remain mandatory. The packet only
    corrects dates; a projection write never creates a new-release event or admits backlog.
 5. After the date slice is accepted, amend the existing QA admission/journal guards for
-   the first-call clock. QA identity remains unset. Joe exceptions, Chicago calendar,
+   the first-call clock. QA is Osheana Mitchell; her active company/Close identity is
+   recorded in `../milestone2/qa-assignee.json`. Absence coverage, Joe exceptions, Chicago calendar,
    source/integration and release-pilot gates remain tracked in milestone 2.
 
 Replacement-ID lineage stays held. Qualified-ready logic, education, timers, credit and

@@ -37,7 +37,7 @@
       "status": "implemented_tested_acceptance_pending",
       "existing_work": "PostgreSQL shared hold/fence, durable original-closer/source capture, coordinated guarded writes, actual entry/deadline handling, budgets, recovery/worklist, source mapping, activation manifest and exact-lead runtime composition; 145 tests passed.",
       "remaining": [
-        "QA assignee and absence coverage",
+        "QA absence coverage (Osheana Mitchell designated; active company/Close identity verified)",
         "Approved Chicago holidays/entry-day/cutoff",
         "Joe written exception policy and evidence adapter",
         "Approved scan/preview/deployment freshness limits",
@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "V1 date-writer candidate implemented and locally verified: durable first-call pins, one-field writes/readback/recovery, shared hold/fence protection, and bounded ownership-worker delegation. Refreshed five-lead packet has three date proposals, one won lead protected and one reschedule held. Production writes/migrations/configuration/activation OFF. Shared guard migration and approved cutover remain pending. QA clock admission amendment and QA identity remain open; no milestone 3 advancement.",
+  "execution_checkpoint": "User authorized deploying/verifying the three-lead date pilot and designated Osheana Mitchell as QA. Active Close identity verified. Live read-only preflight confirms the existing worker/HOT deployments remain unchanged and required pin/action/shared control tables are absent. SMS owning session reports a direct no-edits instruction; narrow compatibility responsibility requested from user. Production writes/activation remain OFF. Complete date pilot before QA admission amendment; no milestone 3 advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -87,13 +87,16 @@
     "date_preview": "first-call/README.md",
     "validation": "first-call/validation.json",
     "production_date_writer_updated": false,
-    "qa_rep_designated": false,
+    "qa_rep_designated": true,
     "later_routing_education_compensation_reporting": "Tracked; deferred",
     "date_writer_implementation": "first-call/writer-implementation.md",
     "date_writer_validation": "first-call/writer-validation.json",
     "date_writer_code_available": true,
     "ownership_worker_candidate_revision": "1b7f0eb8cb3b41b8fef6408e411c277977804a7b",
-    "shared_guard_migration_certified": false
+    "shared_guard_migration_certified": false,
+    "qa_assignee_manifest": "milestone2/qa-assignee.json",
+    "date_pilot_authorized": true,
+    "date_pilot_status": "Authorized; not deployed/applied. Shared ownership guard compatibility and control-table installation remain gates."
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",

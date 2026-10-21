@@ -59,7 +59,8 @@ ownership worker's bounded delegation option. None of it has been activated.
    selected as a shortcut.
 3. Amend and revalidate the existing milestone 2 journal, fresh-read guards and admission
    preview for the first-call clock. Existing assignment-clock previews cannot authorize it.
-4. Obtain the QA identity and remaining release-specific approvals/evidence already tracked
+4. Use the user-designated QA rep, Osheana Mitchell (verified active Close identity in
+   `../milestone2/qa-assignee.json`), and obtain the remaining release-specific approvals/evidence already tracked
    in milestone 2, including Joe exceptions, new-release cutoff/allowlist and competing
    writer readiness. Refresh the exact records before any approved write.
 

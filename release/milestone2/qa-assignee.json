@@ -1,0 +1,16 @@
+{
+  "designated_on": "2026-10-21",
+  "authority": "Direct user instruction: ok do 1 and then the QA rep is osheana",
+  "display_name": "Osheana Mitchell",
+  "close_user_id": "user_gOS3U6C6okz7YlnTywDU4N7ynG1lmVYZhhzZFRmsudP",
+  "company_user_id": "1f746562-76dc-4218-be8e-2fa39241cbd0",
+  "company_id": "88a28173-2a61-4cbb-92ea-f6b8be4592f3",
+  "organization_id": "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC",
+  "verified_at": "2026-10-21T20:33:51.108951+00:00",
+  "verification": "One Close user match; matching active company-scoped CRM provider account in app.company_users/app.company_user_provider_accounts. Close user listing does not expose organization_id; company mapping provides tenant proof.",
+  "read_only_evidence": "../evidence/owned-since-pilot-20261021-preflight/readiness.json",
+  "absence_coverage": null,
+  "combined_staffing_approval": null,
+  "qa_activation": false,
+  "sequence": "Finish and verify the date pilot before QA admission. No lead assignment authorized by this identity record."
+}
