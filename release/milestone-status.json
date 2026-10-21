@@ -77,12 +77,12 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Milestone 2 remains open. Joe clock amendment is designed; current assignment-clock implementation must not activate. Scheduled first-call/new-stint rules confirmed; cancellation and projection/fence cutover decisions pending. No milestone 3 advancement.",
+  "execution_checkpoint": "Milestone 2 remains open. Joe clock amendment is designed; current assignment-clock implementation must not activate. Scheduled first-call/new-stint rules and waiting for a replacement after cancellation are confirmed; projection/source/shared-fence cutover gates remain open. No milestone 3 advancement.",
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",
     "source": "User relayed Joe and clarified directly",
     "clock": "Scheduled occurrence of first closer sales call; move with verified reschedules; new first call each ownership stint",
-    "cancellation_without_replacement": "Awaiting user decision",
+    "cancellation_without_replacement": "Confirmed: wait for a replacement; clock unset until its verified scheduled date is available. Canceled date retained only as historical evidence; unrelated follow-up cancellation does not reset the first-call clock.",
     "design": "designs/first-scheduled-closer-call-clock-2026-10-21.md",
     "activation_blocked": true,
     "required_revalidation": [

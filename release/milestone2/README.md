@@ -1,6 +1,6 @@
 # Milestone 2 — QA admission implementation
 
-**Pending clock amendment (October 21):** Joe’s rule now uses the scheduled date of the first closer call, moving with its reschedules and restarting for each ownership stint. The implementation below uses the earlier assignment clock and must not activate until amended and revalidated. See [clock design](../designs/first-scheduled-closer-call-clock-2026-10-21.md).
+**Pending clock implementation amendment (October 21):** Joe’s rule now uses the scheduled date of the first closer call, moving with its reschedules and restarting for each ownership stint. If that call is canceled without a replacement, the clock remains unset until a verified replacement is booked; its scheduled date becomes the anchor. The implementation below uses the earlier assignment clock and must not activate until amended and revalidated. See [clock design](../designs/first-scheduled-closer-call-clock-2026-10-21.md).
 
 **Built and tested locally. Milestone 2 acceptance remains open; production writes,
 activation and deployment are OFF. Milestone 3 has not advanced.**

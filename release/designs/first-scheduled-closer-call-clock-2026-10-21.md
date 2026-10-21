@@ -1,6 +1,6 @@
 # First scheduled closer-call clock
 
-Status: Design ready for review; cancellation-without-replacement decision pending
+Status: Business clock rules confirmed; projection, source and shared-fence cutover gates remain open
 Date: 2026-10-21
 Related: October 20 lead-release implementation plan; milestones 0–2; existing owner-since worker
 Production changes: none
@@ -12,6 +12,8 @@ The user relayed Joe's change and clarified:
 > “it should be the scheduled date of the first call, if it is rescheduled then we move the date”
 >
 > “New first call for each ownership stint”
+>
+> “Wait for a replacement appointment” (if the first call is canceled without a replacement)
 
 This replaces assignment time as the **30-day release-clock anchor**. It does not
 require that the call was attended. The scheduled occurrence date is distinct from
@@ -25,6 +27,12 @@ the first-call anchor, although any actual future meeting independently blocks r
 These examples retain the existing 30 × 24-hour duration; choosing a calendar-midnight
 boundary would be an additional policy change. QA's five Chicago business days remain
 a separate clock.
+
+Canceling the first call without a replacement leaves the release clock unset and
+the episode awaiting replacement. Retain the canceled date as historical evidence
+only. Once a verified replacement is booked, use its scheduled date as the new anchor;
+never fall back to assignment time or the canceled date. Canceling an unrelated later
+follow-up does not unset or restart the first-call clock.
 
 ## Current system and useful existing components
 
@@ -125,7 +133,7 @@ qualified-and-ready criteria. Do not import qualified-show or cash definitions.
 - If the source cannot prove the current reschedule chain, hold release and show the
   evidence gap. Do not silently fall back to assignment time or another meeting.
 
-### States and open policy
+### Clock states
 
 | State | Proposed behavior |
 | --- | --- |
@@ -133,7 +141,7 @@ qualified-and-ready criteria. Do not import qualified-show or cash definitions.
 | First call in the future | Show its scheduled date; not yet due. It also blocks release as a future meeting. Future business anchors are valid scheduled data, not malformed ownership proof. |
 | First call's scheduled time has passed | Age from that scheduled time; attendance is not a new prerequisite. |
 | No-show, with no verified reschedule | Scheduled-date basis continues unless Joe supplies an additional no-show rule. A later verified reschedule moves the same first-call date. |
-| Cancellation without a replacement | **Pending user answer:** retain last scheduled date or wait for a replacement. Do not silently implement a default. |
+| Cancellation without a replacement | Awaiting replacement; release clock unset. Keep the canceled date as historical evidence only. A verified replacement's scheduled date becomes the new anchor. |
 | Conflicting/missing source or unclear closer/stint | Unknown/held, even if a date field is populated. |
 | Verified earlier manual Lost | Preserve the existing separate manual trigger and all protections; do not accidentally impose a newly invented attendance requirement. |
 
@@ -143,7 +151,7 @@ This is a requirement amendment to the existing milestones, not advancement to
 milestone 3.
 
 1. **Clock contract amendment (milestone 0 dependency).** Record these confirmed rules,
-   resolve cancellation behavior and the Close-field/display choice, and agree the
+   resolve the Close-field/display choice, and agree the
    replacement ownership-fence contract with the SMS/shared owner. Identify the
    authoritative calendar-reschedule and responsible-closer adapters.
 2. **Observe-only resolver (milestone 1 revalidation).** Add a pure first-call resolver
@@ -192,7 +200,9 @@ After the design decisions, cover: assignment before booking/call; booking befor
 assignment; date exactly before/at/after 30 days; future start; same-ID reschedule;
 replacement-ID reschedule with/without proof; multiple reschedules; unrelated follow-up;
 lead-wide older call by another closer; away/back to the same closer; no booked call;
-no-show; both canceled-without-replacement branches until one is approved; duplicate/
+no-show; canceled first call waits with no release from its old date; verified replacement
+sets a new scheduled-date anchor; unrelated follow-up cancellation preserves the first-call
+anchor; duplicate/
 conflicting source records; late reschedule before/between admission actions; won/other
 active/future-meeting protection; old-preview rejection; original-closer/dual-clock
 capture; zero-write replay; SMS generation-fence compatibility; and no backlog admission.
