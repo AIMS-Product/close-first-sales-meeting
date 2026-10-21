@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Full read-only date audit delivered before release planning: 67,329 actual owner/date records, all 5,165 active-closer leads reconciled; 1,533 scheduled-date replacements, 1,933 unset clocks, 1,134 review holds and 565 protected records. Native inactive-owner count discrepancy of one retained explicitly; no guessed ID/date. Independent deal checks 54/54 match. No date/owner/status/tag/hold/config/schema/ledger changes by audit. Original date-pilot deployment remains last blocked by Railway; 3,466 bulk recommendations are not approved to execute. Complete and verify the date step before QA to Osheana; no milestone 3 advancement.",
+  "execution_checkpoint": "Initial-cleanup read-only preview complete under confirmed first-call-else-verified-continuous-ownership rule. Current closer cohort 5,155: 2,221 screened candidates (1,008 first-call; 1,213 no-booking ownership fallback), 1,673 blocked and 1,261 evidence holds. Future tasks protect 183 closer leads; 382 screened candidates need Entry Source review. Five exact example handoffs to Osheana are proposed, not approved or executable. No production or immutable-ledger changes by this preview. Finish date pilot and milestone 2 integration/activation acceptance before milestone 3.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -119,6 +119,26 @@
       "native_non_closer_count_discrepancy": 1,
       "closer_coverage_reconciled": true,
       "backlog_admissions": 0
+    },
+    "initial_cleanup_preview": {
+      "requested_on": "2026-10-21",
+      "clock_authority": "Direct user: Use first-call date when verified; use continuous ownership age when no first-call booking exists",
+      "scope": "One-time initial cleanup screening; no backlog admission authorized",
+      "summary": "audit/initial-cleanup-preview.md",
+      "private_report": "evidence/initial-cleanup-preview-20261021/preview.html",
+      "current_closer_leads": 5155,
+      "screened_candidates": 2221,
+      "verified_first_call_candidates": 1008,
+      "no_first_booking_ownership_candidates": 1213,
+      "blocked": 1673,
+      "held_for_review": 1261,
+      "future_task_protected_closer_leads": 183,
+      "candidate_source_review": 382,
+      "bounded_examples": 5,
+      "production_writes": 0,
+      "release_approval": false,
+      "production_admission_adapter_updated": false,
+      "ongoing_first_call_clock_changed": false
     }
   },
   "pending_requirement_amendment": {

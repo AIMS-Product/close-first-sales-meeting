@@ -90,6 +90,27 @@ These are audit-specific tools, not installed jobs or production actuators:
 - `render_owned_since_report.py`: offline report rendering.
 - `validate_owned_since_audit.py`: offline coverage, arithmetic and artifact validation.
 
+## Joe's initial-cleanup clarification — read-only preview complete
+
+After this audit, the user relayed Joe's approval to include currently closer-owned
+leads older than 30 days even when there is no meeting. For the initial cleanup,
+an upcoming meeting **or a future task** blocks release. Existing won/other-active-deal
+protections and explicit release-target identification still apply. The intended
+handoff remains original-closer capture, persistent release tag, QA hold and transfer
+to Osheana; this clarification does not authorize a bulk production write.
+
+The user confirmed: **use first-call date when verified; use continuous ownership age
+when no first-call booking exists**. A more recent verified first call controls even
+when ownership is older than 30 days. Canceled calls awaiting replacement and ambiguous
+calendar histories remain held. The fallback applies only to this one-time cleanup;
+the ongoing first-call rule is unchanged.
+
+The counts and correction recommendations above describe the policy at audit time.
+They are not an initial-cleanup clearance list: the original audit did not fetch tasks.
+The separate [initial-cleanup preview](initial-cleanup-preview.md) refreshes current
+ownership, calendar, task and deal evidence under the confirmed rule. The original
+audit evidence and immutable ledger remain unchanged.
+
 ## What follows
 
 1. Review the proposed correction groups. The previous three-lead pilot approval does

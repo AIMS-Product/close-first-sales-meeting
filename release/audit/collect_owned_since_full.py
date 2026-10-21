@@ -59,7 +59,7 @@ class Reader:
         self.next_at=0
 
     def read(self,path,params=None,body=None):
-        allowed=('/data/search/','/activity/meeting/','/opportunity/','/status/lead/','/status/opportunity/',
+        allowed=('/data/search/','/activity/meeting/','/opportunity/','/task/','/status/lead/','/status/opportunity/',
             '/custom_field/lead/'+OWNER+'/','/custom_field/lead/'+SINCE+'/')
         if path not in allowed or (body is not None and path!='/data/search/'):
             raise RuntimeError('audit_read_endpoint_denied')
