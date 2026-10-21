@@ -1,5 +1,7 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
+**Pending clock amendment (October 21):** Joe’s rule now uses the scheduled date of the first closer call, moving with its reschedules and restarting for each ownership stint. The implementation below uses the earlier assignment clock and must not activate until amended and revalidated. See [clock design](designs/first-scheduled-closer-call-clock-2026-10-21.md).
+
 **Milestones 0 and 1 complete. Milestone 2 is implemented/tested locally; production acceptance remains open.** Per the user's October 21
 instruction, execution is strictly sequential: complete and record a milestone's
 acceptance before advancing to the next. Built code and passing local tests do not

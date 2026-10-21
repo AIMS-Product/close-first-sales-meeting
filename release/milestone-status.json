@@ -77,5 +77,19 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Milestone 2 code and local verification complete (145 tests); staffing/calendar/exception/deployment/pilot decisions and approved controlled live acceptance pending. No production writes or milestone 3 advancement."
+  "execution_checkpoint": "Milestone 2 remains open. Joe clock amendment is designed; current assignment-clock implementation must not activate. Scheduled first-call/new-stint rules confirmed; cancellation and projection/fence cutover decisions pending. No milestone 3 advancement.",
+  "pending_requirement_amendment": {
+    "reported_on": "2026-10-21",
+    "source": "User relayed Joe and clarified directly",
+    "clock": "Scheduled occurrence of first closer sales call; move with verified reschedules; new first call each ownership stint",
+    "cancellation_without_replacement": "Awaiting user decision",
+    "design": "designs/first-scheduled-closer-call-clock-2026-10-21.md",
+    "activation_blocked": true,
+    "required_revalidation": [
+      "Milestone 0 clock and shared-fence contract amendment",
+      "Milestone 1 first-call/reschedule clock proof",
+      "Milestone 2 journal/preview/admission race proof under new clock"
+    ],
+    "historical_acceptance": "Existing closure/test records certify the earlier assignment-clock versions only"
+  }
 }
