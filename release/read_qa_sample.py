@@ -36,11 +36,16 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--limit', type=int, default=5)
     parser.add_argument('--sample-from', help='Reuse an existing bounded sample; never expands its lead scope')
+    parser.add_argument('--lead-id', help='Read one exact pilot lead')
     parser.add_argument('--first-call', action='store_true', help='Include native calendar identity and closer evidence')
     args = parser.parse_args()
     if not 1 <= args.limit <= 5:
         parser.error('Limit must be 1 through 5')
     sample_ids = None
+    if args.lead_id:
+        if args.sample_from or not re.fullmatch(r'lead_\w+', args.lead_id):
+            parser.error('One valid exact lead or one existing bounded sample required')
+        sample_ids = [args.lead_id]
     if args.sample_from:
         previous = json.loads(Path(args.sample_from).read_text())
         sample_ids = [row['lead']['id'] for row in previous['rows']]

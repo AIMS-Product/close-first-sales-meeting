@@ -84,6 +84,17 @@ function time(value: string | null | undefined): number | null {
   }
 }
 
+/** Genuine assignment evidence, independent of the displayed first-call date. */
+export function hasVerifiedAssignment(
+  snapshot: Pick<ReleaseSnapshot, 'ownerId' | 'createdAt' | 'ownershipProof'>, asOf: string
+): boolean {
+  const now = time(asOf), created = time(snapshot.createdAt)
+  const proof = snapshot.ownershipProof, assigned = time(proof?.sinceAt), verified = time(proof?.verifiedAt)
+  return snapshot.ownerId !== null && now !== null && created !== null && assigned !== null &&
+    assigned >= created && assigned <= now && proof !== null && /^ev_\w+$/.test(proof.eventId) &&
+    proof.ownerId === snapshot.ownerId && verified !== null && verified >= assigned && verified <= now
+}
+
 export function evaluateRelease(
   snapshot: ReleaseSnapshot,
   policy: ReleasePolicy,
@@ -100,13 +111,7 @@ export function evaluateRelease(
 
   const since = time(snapshot.sinceAt)
   const proof = snapshot.ownershipProof
-  const proofVerified = time(proof?.verifiedAt)
-  const created = time(snapshot.createdAt)
-  const ownershipValid =
-    since !== null && created !== null && since >= created && since <= now &&
-    proof !== null && /^ev_\w+$/.test(proof.eventId) &&
-    proof.ownerId === snapshot.ownerId && time(proof.sinceAt) === since &&
-    proofVerified !== null && proofVerified >= since && proofVerified <= now
+  const ownershipValid = hasVerifiedAssignment(snapshot, asOf) && since !== null && time(proof?.sinceAt) === since
   if (!ownershipValid) unknown.add('ownership_provenance_missing_or_mismatched')
 
   if (!snapshot.dealsComplete) unknown.add('incomplete_deal_read')

@@ -25,5 +25,24 @@
   "production_activation": false,
   "qa_bridge_implemented": true,
   "production_certified": false,
-  "candidate_tested_module_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9"
+  "candidate_tested_module_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9",
+  "first_call_clock_amendment": {
+    "status": "Fact separation acknowledged; shared guard migration not implemented/certified",
+    "business_date": "Current Owner Since is the first scheduled closer call only for reviewed pilot leads/closers; it can move or be unset",
+    "genuine_ownership_source": "app.close_owner_since_current",
+    "generation_facts": [
+      "company_id",
+      "Close organization",
+      "lead_id",
+      "owner_id",
+      "event_id",
+      "since_at (real assignment)"
+    ],
+    "verification": "verified_at plus settled queue and current scan; never substitute the displayed date",
+    "owning_session": "01a15f1b-6ea2-7fa0-b9e6-9fde97e2cdcd",
+    "shared_files_edited_here": false,
+    "non_closer_behavior": "Existing assignment-date behavior preserved",
+    "production_activation": false,
+    "shared_guard_migration_certified": false
+  }
 }

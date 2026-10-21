@@ -77,14 +77,23 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "User narrowed V1 to Owned Since date, persistent Lead Batch release tag and QA assignment. First-call date planner/preview implemented and tested: three proposed date changes, one protected won lead, one reschedule held. Existing date writer/shared guards and QA admission clock amendment remain pending. Production writes/activation OFF. Milestone 2 remains open; no milestone 3 advancement.",
+  "execution_checkpoint": "V1 date-writer candidate implemented and locally verified: durable first-call pins, one-field writes/readback/recovery, shared hold/fence protection, and bounded ownership-worker delegation. Refreshed five-lead packet has three date proposals, one won lead protected and one reschedule held. Production writes/migrations/configuration/activation OFF. Shared guard migration and approved cutover remain pending. QA clock admission amendment and QA identity remain open; no milestone 3 advancement.",
   "v1_scope": {
-    "primary_steps": ["First scheduled closer-call Owned Since date", "Persistent Lead Batch release tag at 30 days under protections", "Designated QA ownership"],
+    "primary_steps": [
+      "First scheduled closer-call Owned Since date",
+      "Persistent Lead Batch release tag at 30 days under protections",
+      "Designated QA ownership"
+    ],
     "date_preview": "first-call/README.md",
     "validation": "first-call/validation.json",
     "production_date_writer_updated": false,
     "qa_rep_designated": false,
-    "later_routing_education_compensation_reporting": "Tracked; deferred"
+    "later_routing_education_compensation_reporting": "Tracked; deferred",
+    "date_writer_implementation": "first-call/writer-implementation.md",
+    "date_writer_validation": "first-call/writer-validation.json",
+    "date_writer_code_available": true,
+    "ownership_worker_candidate_revision": "1b7f0eb8cb3b41b8fef6408e411c277977804a7b",
+    "shared_guard_migration_certified": false
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",

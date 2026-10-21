@@ -41,18 +41,22 @@ npm run preview:owned-since -- \
   --output evidence/first-call-review-new-directory
 ```
 
-The renderer has no apply flag and imports no admission/writer boundary. Existing
+The renderer has no apply flag, never invokes an actuator and does not load the native writer runtime. Existing
 read-only evidence can be refreshed with `read_qa_sample.py --sample-from ... --first-call`.
 
 ## Remaining before production date updates and QA handoff
+
+The [date-writer candidate is now built](writer-implementation.md): durable per-stint
+pins, shared locks/hold protection, one-field writes, readback and recovery, plus the
+ownership worker's bounded delegation option. None of it has been activated.
 
 1. Coordinate the existing date writer and shared guards before changing the existing
    Close field's meaning. Current production still writes assignment time; SMS/shared
    guards still use that value as a generation fence. Do not edit those shared files
    independently or clear SMS-rest holds.
-2. Retain the selected first-call identity by genuine ownership event in the production
-   projection, and verify any replacement-ID adapter. A missing/ambiguous relationship
-   must continue to hold rather than selecting a different appointment.
+2. Install and verify the built first-call pin/intent control tables. Replacement-ID
+   mapping remains held until a trusted adapter exists; no alternative appointment is
+   selected as a shortcut.
 3. Amend and revalidate the existing milestone 2 journal, fresh-read guards and admission
    preview for the first-call clock. Existing assignment-clock previews cannot authorize it.
 4. Obtain the QA identity and remaining release-specific approvals/evidence already tracked
@@ -65,10 +69,11 @@ production writer, cutover, QA handoff or milestone 2 acceptance.
 
 ## Verification
 
-191 tests passed across 12 files; zero failed/skipped. This includes 46 new clock/preview
+The initial read-only slice passed 191 tests across 12 files; zero failed/skipped. It included 46 new clock/preview
 cases and the existing PostgreSQL/shared-hold/admission regression suite using simulated
 Close writes. Type check, TypeScript build and Python compilation passed. The private
 PostgreSQL fixture was stopped afterward. See `validation.json` for evidence hashes.
+See `writer-implementation.md` and `writer-validation.json` for the subsequent writer proof.
 
 Native meeting field names/statuses were checked against the
 [Close meeting API](https://developer.close.com/api/resources/activities/meetings).

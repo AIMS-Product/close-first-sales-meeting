@@ -1,6 +1,6 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-**Current V1 scope (October 21):** update Owned Since to the first scheduled closer call, then tag Lead Batch and assign the designated QA rep at 30 days under the existing protections. Later routing/education/credit/reporting work stays deferred. The [read-only date preview](first-call/README.md) is implemented and tested: three date proposals, one protected won lead, one reschedule held; no writes or executable handoffs.
+**Current V1 scope (October 21):** update Owned Since to the first scheduled closer call, then tag Lead Batch and assign the designated QA rep at 30 days under the existing protections. Later routing/education/credit/reporting work stays deferred. The [date-writer candidate](first-call/writer-implementation.md) and read-only preview are implemented/tested: three date proposals, one protected won lead, one reschedule held. Production cutover is pending; no writes or executable handoffs.
 
 **Pending production clock amendment:** Joe’s rule moves with first-call reschedules and restarts for each ownership stint. Cancellation without replacement leaves the clock unset. The QA admission implementation below still uses the earlier assignment clock and must not activate until its date writer/shared guards and admission checks are amended and revalidated. See [clock design](designs/first-scheduled-closer-call-clock-2026-10-21.md).
 

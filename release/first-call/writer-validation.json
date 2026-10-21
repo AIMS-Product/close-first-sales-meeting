@@ -1,0 +1,71 @@
+{
+  "verified_on": "2026-10-21",
+  "status": "implemented_tested_production_acceptance_pending",
+  "worker_source": {
+    "path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/first-call-owned-since/SteelTrapAuditLog",
+    "branch": "codex/first-call-owned-since",
+    "base": "01024fa90f37748e032b95d405df5267a7f36678",
+    "candidate_revision": "1b7f0eb8cb3b41b8fef6408e411c277977804a7b",
+    "deployed": false
+  },
+  "tests": {
+    "crm": {
+      "passed": 230,
+      "failed": 0,
+      "skipped": 0,
+      "files": 14,
+      "report": "evidence/owned-since-writer-regression-20261021-final.json",
+      "sha256": "b9c864002c1897ef4cf9aa087fbe31fe52dc3a4fdd1ff367fc6121134a940af1"
+    },
+    "gateway": {
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0,
+      "files": 23,
+      "report": "evidence/owned-since-writer-20261021-review/gateway-tests.json",
+      "sha256": "bf1b9b18d70fc4204fb47b5ae941fc484d39b4f9957d4f57791d3208abd7c199"
+    }
+  },
+  "checks": {
+    "crm_typecheck": "passed",
+    "crm_build": "passed",
+    "worker_scoped_typescript_build": "passed",
+    "worker_changed_file_lint": "passed",
+    "python_compile": "passed"
+  },
+  "preview": {
+    "path": "../evidence/owned-since-writer-20261021-review/preview.html",
+    "scope": "date_projection_only",
+    "leads": 5,
+    "date_proposals": 3,
+    "protected_won": 1,
+    "reschedule_held": 1,
+    "thirty_days_reached_at_capture": 1,
+    "tag_or_owner_changes": 0,
+    "close_get_requests": 28,
+    "captured_at": "2026-10-21T19:38:38.052663+00:00",
+    "files": {
+      "preview.html": "0a22bb59bd8868388a6eb28bf44465a9bc7f76e4d8887f151314fb752e7b5237",
+      "preview.json": "af660eda832a7687e14cec876ebcff966d474fba7df55be0edc837207f412209",
+      "date-plans.json": "00550f7ba97628b57de67eca51883d1dd0bbcdad4d78d951224a71ba63c810bb",
+      "activation.example.json": "dad2d68e6db2a1ad875bae89859fda9a58b3c70d18baa1de7d163fc0e52a2397",
+      "manifest.json": "0835fc0327b56a2d99ad83fa8a99e82d059116c908bbc8245c126a899fe4b80a",
+      "worker-cutover.example.json": "3c4004c36d29761a292d8975879321436d4849766f107a3883e6181052948dd4"
+    }
+  },
+  "production_writes": 0,
+  "production_migrations": 0,
+  "production_configuration_changes": 0,
+  "production_activation": false,
+  "history_requests": 0,
+  "ledger_writes": 0,
+  "shared_files_edited": false,
+  "shared_guard_migration": "Acknowledged by owning session; not implemented or certified",
+  "private_postgres_fixture": "PostgreSQL 17, Unix socket, TCP disabled; stopped after tests",
+  "pending": [
+    "Reviewed schema installation and actual runtime grants/RLS verification",
+    "Worker deployment and exact delegation-scope receipt",
+    "Shared/SMS genuine-ownership guard migration and deployment receipt",
+    "Approval of the exact date cutover; QA identity and later release gates remain open"
+  ]
+}
