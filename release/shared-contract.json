@@ -1,0 +1,14 @@
+{
+  "contract_path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/WORKFLOW_HOLDS.md",
+  "module_path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/workflow_holds.py",
+  "module_sha256": "f9b10128a031964c7854bf17793ada5913ec4e77ea4bdebbedb51acaadd9ea59",
+  "hold_workflow": "qa",
+  "token": "releaseId",
+  "permanent_marker": "[STL1 lane1_release <releaseId>]",
+  "temporary_marker": "[STH1 qa <releaseId>]",
+  "outer_serialization": "Store.serialized() on one persistent host/volume",
+  "production_store_selected": false,
+  "writer_acknowledgements_verified": false,
+  "cross_host_adapter_available": false,
+  "permanent_marker_acknowledged": false
+}

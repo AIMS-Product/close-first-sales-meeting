@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-21",
+  "production_activation": false,
+  "close_mutations": 0,
+  "production_database_data_writes": 0,
+  "immutable_ledger_writes": 0,
+  "test_suites": 16,
+  "passed_tests": 82,
+  "pending_tests": 0,
+  "failed_tests": 0,
+  "typecheck": "passed: npm run check",
+  "build": "passed: npm run build",
+  "python_compile": "passed",
+  "local_transaction_fixtures": "PostgreSQL 17 private Unix socket plus shared owner SQLite WAL store; simulated Close mutation transport",
+  "composed_admission_and_zero_write_replay": "passed locally; production unproved",
+  "live_sample": {
+    "leads": 5,
+    "get_requests": 27,
+    "history_requests": 0,
+    "unknown": 2,
+    "blocked": 3,
+    "overdue_backlog_untouched": 2,
+    "not_yet_due": 3,
+    "all_source_values_blank": true,
+    "executable_admissions": 0
+  },
+  "preview_path": "evidence/review-20261021/preview.html",
+  "source_manifest_sha256": "30d164b9a86552ca5e41803c97ddd482ec638d176cc5f6c5cb4d0145c9c2d7b2",
+  "shared_module_sha256": "f9b10128a031964c7854bf17793ada5913ec4e77ea4bdebbedb51acaadd9ea59",
+  "remaining_acceptance": "Named assignees, approved Central calendar/freshness and Joe exception policy, shared webinar-source mapping, persistent store/runtime and all writer acknowledgements, reviewed new-release allowlist/cutoff; production controlled admission/readback/replay; tier/registration adapters; later credit and Avoma/report definitions."
+}

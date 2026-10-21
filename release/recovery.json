@@ -1,0 +1,25 @@
+{
+  "source_session": "01a155d0-3e1e-7d82-a610-c3097684fecc",
+  "original_build": "/private/tmp/lane1-release-build (no longer exists)",
+  "recovered_source_patches": [
+    {
+      "session_line": 3832,
+      "patch_sha256": "7b1e155926225f5f69eaea5c89723db1e88364b184ad372be631917affd7cbdf"
+    },
+    {
+      "session_line": 3839,
+      "patch_sha256": "e30ef237a2f6a9f37e607132c1b372eb843fee8f73cb70c7d292f8d353c5889b"
+    },
+    {
+      "session_line": 3869,
+      "patch_sha256": "89b17e726f83c3c9a968af1d8fb3f874f41f52afb0c80ea1b9b8dfdf119094bd"
+    },
+    {
+      "session_line": 3881,
+      "patch_sha256": "c04ba3dfba25477738768152195323e1813b68af6c86ff5038e3dd9dc6486e40"
+    }
+  ],
+  "original_planner_test_count": 37,
+  "ownership_helpers_source_commit": "01024fa90",
+  "method": "Restore original Add File patches and business-calendar update; reuse existing owner worker fieldValue/utcTimestamp helpers. No historical audit rerun."
+}
