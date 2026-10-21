@@ -77,7 +77,15 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Milestone 2 remains open. Joe clock amendment is designed; current assignment-clock implementation must not activate. Scheduled first-call/new-stint rules and waiting for a replacement after cancellation are confirmed; projection/source/shared-fence cutover gates remain open. No milestone 3 advancement.",
+  "execution_checkpoint": "User narrowed V1 to Owned Since date, persistent Lead Batch release tag and QA assignment. First-call date planner/preview implemented and tested: three proposed date changes, one protected won lead, one reschedule held. Existing date writer/shared guards and QA admission clock amendment remain pending. Production writes/activation OFF. Milestone 2 remains open; no milestone 3 advancement.",
+  "v1_scope": {
+    "primary_steps": ["First scheduled closer-call Owned Since date", "Persistent Lead Batch release tag at 30 days under protections", "Designated QA ownership"],
+    "date_preview": "first-call/README.md",
+    "validation": "first-call/validation.json",
+    "production_date_writer_updated": false,
+    "qa_rep_designated": false,
+    "later_routing_education_compensation_reporting": "Tracked; deferred"
+  },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",
     "source": "User relayed Joe and clarified directly",
@@ -85,6 +93,7 @@
     "cancellation_without_replacement": "Confirmed: wait for a replacement; clock unset until its verified scheduled date is available. Canceled date retained only as historical evidence; unrelated follow-up cancellation does not reset the first-call clock.",
     "design": "designs/first-scheduled-closer-call-clock-2026-10-21.md",
     "activation_blocked": true,
+    "observe_only_date_preview_implemented": true,
     "required_revalidation": [
       "Milestone 0 clock and shared-fence contract amendment",
       "Milestone 1 first-call/reschedule clock proof",

@@ -1,9 +1,17 @@
 # First scheduled closer-call clock
 
-Status: Business clock rules confirmed; projection, source and shared-fence cutover gates remain open
+Status: Business clock rules confirmed; V1 read-only date preview implemented; production writer/shared-fence cutover and replacement-ID source gates remain open
 Date: 2026-10-21
 Related: October 20 lead-release implementation plan; milestones 0–2; existing owner-since worker
 Production changes: none
+
+## V1 execution scope
+
+The user confirmed V1 is Owned Since date correction, persistent Lead Batch release tag
+at 30 days, and designated QA assignment under the existing protections. Later milestones
+remain deferred. The bounded [date preview and validation](../first-call/README.md) now
+cover five existing sample leads with zero writes. Production projection/admission and
+shared guard changes are not delivered or activated by that preview.
 
 ## Confirmed requirement
 
@@ -207,8 +215,11 @@ conflicting source records; late reschedule before/between admission actions; wo
 active/future-meeting protection; old-preview rejection; original-closer/dual-clock
 capture; zero-write replay; SMS generation-fence compatibility; and no backlog admission.
 
-No tests were added or run in this design-only investigation. No implementation,
-production field, worker configuration, schedule, hold or ledger was changed.
+The initial investigation was design-only. The subsequent V1 date-preview implementation
+has 191 passing regression tests, type check/build and a bounded five-lead read-only proof;
+see `../first-call/validation.json`. No production field, worker configuration, schedule,
+hold or ledger was changed. Replacement-ID source integration and production first-call
+identity retention/admission race proof remain open.
 
 ## Rollback
 

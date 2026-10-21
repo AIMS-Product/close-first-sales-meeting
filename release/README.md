@@ -1,6 +1,8 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-**Pending clock implementation amendment (October 21):** Joe’s rule now uses the scheduled date of the first closer call, moving with its reschedules and restarting for each ownership stint. If that call is canceled without a replacement, the clock remains unset until a verified replacement is booked; its scheduled date becomes the anchor. The implementation below uses the earlier assignment clock and must not activate until amended and revalidated. See [clock design](designs/first-scheduled-closer-call-clock-2026-10-21.md).
+**Current V1 scope (October 21):** update Owned Since to the first scheduled closer call, then tag Lead Batch and assign the designated QA rep at 30 days under the existing protections. Later routing/education/credit/reporting work stays deferred. The [read-only date preview](first-call/README.md) is implemented and tested: three date proposals, one protected won lead, one reschedule held; no writes or executable handoffs.
+
+**Pending production clock amendment:** Joe’s rule moves with first-call reschedules and restarts for each ownership stint. Cancellation without replacement leaves the clock unset. The QA admission implementation below still uses the earlier assignment clock and must not activate until its date writer/shared guards and admission checks are amended and revalidated. See [clock design](designs/first-scheduled-closer-call-clock-2026-10-21.md).
 
 **Milestones 0 and 1 complete. Milestone 2 is implemented/tested locally; production acceptance remains open.** Per the user's October 21
 instruction, execution is strictly sequential: complete and record a milestone's

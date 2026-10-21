@@ -1,0 +1,40 @@
+{
+  "verified_on": "2026-10-21",
+  "scope": "V1 read-only first scheduled closer-call date proposals; production writer and QA admission amendment pending",
+  "clock_version": "first_scheduled_closer_call.v1",
+  "tests": {
+    "passed": 191,
+    "failed": 0,
+    "skipped": 0,
+    "files": 12,
+    "new_clock_and_preview_cases": 46,
+    "report": "../evidence/first-call-regression-20261021-final.json",
+    "report_sha256": "e8c6f9ee833be438828ecb8e0c2de11bf75fed138cf0c103c2353b14eb62aaf4",
+    "fixture": "Existing private PostgreSQL 17 Unix socket; TCP disabled; stopped after tests; simulated Close writes"
+  },
+  "typescript_check": "passed",
+  "typescript_build": "passed",
+  "python_compile": "passed",
+  "preview": {
+    "path": "../evidence/first-call-20261021-review/preview.html",
+    "html_sha256": "63fa39d21bea101e4fbbbf9ebb38f90ed5bf204df6a2b0720a776e8ef0e28aea",
+    "json_sha256": "ae2ff7734f8ec5cfd4cee653e1aa979dc7620f8007956c01072fc830f25845fb",
+    "manifest_sha256": "5ed1c5d045c26aaaf43985a15a88689f1a8d51033f0ecbb660f71591a7ffa9dd",
+    "leads": 5,
+    "existing_sample_reused": true,
+    "close_get_requests": 28,
+    "date_proposals": 3,
+    "scheduled_date_proposals": 2,
+    "unset_canceled_call_proposals": 1,
+    "protected_won_leads": 1,
+    "unlinked_reschedules_held": 1,
+    "thirty_days_reached_at_capture": 0,
+    "tag_and_owner_proposals": 0,
+    "executable_changes": 0
+  },
+  "production_activation": false,
+  "production_writes": 0,
+  "history_requests": 0,
+  "ledger_writes": 0,
+  "shared_files_edited": false
+}

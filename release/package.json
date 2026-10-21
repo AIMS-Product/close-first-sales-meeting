@@ -7,6 +7,7 @@
     "check": "tsc --noEmit",
     "build": "tsc",
     "preview": "node --import tsx src/release/runQaPreview.ts",
+    "preview:owned-since": "node --import tsx src/release/firstCallPreview.ts",
     "preview:eligibility": "node --import tsx src/release/boundedReleasePreview.ts"
   },
   "dependencies": {"dotenv": "17.4.2", "pg": "8.21.0"},
