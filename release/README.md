@@ -1,15 +1,15 @@
 # Lane 1 → QA → Lane 2 candidate implementation
 
-**Active milestone: 0 — contract and deployment inventory.** Per the user's October 21
+**Milestone 0 inventory/contracts complete; Milestone 1 is next and has not started.** Per the user's October 21
 instruction, execution is strictly sequential: complete and record a milestone's
 acceptance before advancing to the next. Built code and passing local tests do not
 establish milestone completion.
 
 | Milestone | Execution status | What closes it |
 | --- | --- | --- |
-| 0. Contracts and deployment inventory | Active; incomplete | Verify deployed runtime/writers, select the durable control-store arrangement, reconcile the shared hold/source contracts, and finish the policy/field manifest with explicit owners for unresolved gates. |
-| 1. Observe-only eligibility | Awaiting milestone 0; existing implementation retained | Complete the required ownership/protection coverage and bounded production comparison against the agreed policy, with unknowns explicit and backlog excluded. |
-| 2. QA admission | Awaiting milestones 0–1; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
+| 0. Contracts and deployment inventory | Complete | Live runtime/source/cron/storage metadata and the shared PostgreSQL/source/marker contracts are recorded in [milestone0/README.md](milestone0/README.md); unresolved later acceptance gates have owners. |
+| 1. Observe-only eligibility | Next; existing implementation retained, new validation not started | Complete the required ownership/protection coverage and bounded production comparison against the agreed policy, with unknowns explicit and backlog excluded. |
+| 2. QA admission | Awaiting milestone 1 and its own acceptance; local implementation retained | Resolve admission prerequisites, obtain approval for an executable preview, then prove a controlled admission, independent readback and duplicate/recovery protection. |
 | 3–7 | Deferred | Do not advance until every preceding milestone has met its acceptance gates. Qualified-ready work additionally requires Joe/Anthony's written criteria. |
 
 The earlier milestone 3 disposition/timer planners are retained as inactive preliminary
@@ -81,12 +81,18 @@ reporting connection as a journal writer without verifying its separate permissi
 
 ## Shared hold and QA queue
 
+**Milestone 0 production decision:** all actual hosts will share PostgreSQL
+`crm_workflow_control` and the tenant-level session fence recorded in
+`milestone0/contract.json`. The existing SQLite bridge described below is local test
+evidence only; replacing it with that production fence belongs to milestone 2.
+
 `shared_hold_bridge.py` imports the SMS owner's exact hash-pinned module. Its child
 process holds the shared SQLite/file lock across the whole admission, including
-PostgreSQL intent commits and Close readbacks. All relevant writers must use the
-same persistent host/volume; separate service disks or multiple hosts are blocked
-until a shared transactional adapter exists. PostgreSQL locks alone do not coordinate
-with the SMS writer. Tests exercise the real shared module and independent processes.
+PostgreSQL intent commits and Close readbacks. The tested local prototype uses one persistent host/volume. Production requires the
+agreed PostgreSQL adapter and common tenant fence across local and Railway writers.
+The QA journal locks alone do not coordinate with SMS. Existing tests exercise the
+local shared module and independent processes; they do not certify that new production
+integration.
 
 `qaQueueQuery(qaRepId)` builds QA's dedicated Close filter from designated owner plus
 `STH1 qa`. Ordinary dial queues exclude all STH1 holds. The queue has not been created
@@ -137,7 +143,7 @@ packet and cannot authorize release. No launch cutoff or pilot allowlist was inv
 | QA assignee/absence coverage | Named QA user and staffing approval; booking exclusion of original closer retained. |
 | Calendar | Holiday list, entry-day counting, cutoff and proposal freshness limit; five business days in America/Chicago. Native `declined-by-org` meeting evidence remains conservative/unknown until calendar semantics are agreed. |
 | Exceptions | Joe's written policy/evidence adapter; 14-day maximum and single extension remain unapproved proposals. |
-| Shared acquisition source | Existing `Lead Source - Company` field has channel choices but **no webinar-origin choice**. Agree shared field/value/writer mapping for webinar versus other before Anthony/Mike representation. Do not infer origin from blank/Other or add a second source field. |
+| Shared acquisition source | User confirmed all webinar-origin leads, including WWWS/external, use Anthony. Preserve acquisition channel and read/freeze existing Entry Source for origin as recorded in milestone0/field-manifest.json. The QA prototype must adopt that contract in milestone 2; missing/conflicting origin stays held. |
 | Hold deployment | Selected persistent store/host, reviewed permanent-marker retention and exact shared module revision. No SMS-rest hold may be cleared. |
 | Writer coordination | Deployed assigners, opportunity/lead reconcilers, HOT worker, dial lists and outbound dispatchers acknowledge the common lock/hold contract. Candidate shared source alone is insufficient. |
 | Durable admission runtime | Review/apply the separately scoped candidate journal schema; verify write permissions, restarts, exact-lead proof reads, ownership-worker freshness and recovery operations. No schema has been applied to production. |

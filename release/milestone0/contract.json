@@ -1,0 +1,83 @@
+{
+  "version": "milestone0-20261021",
+  "status": "contract_inventory; production off",
+  "runtime_owner": "Existing CRM automation repository/runner; bounded manual pilot execution after milestone 2 approval. No new SteelTrap CRM writer or duplicate schedule.",
+  "shared_control_store": {
+    "platform": "Existing managed Lakebase PostgreSQL",
+    "database": "databricks_postgres",
+    "schema": "crm_workflow_control",
+    "backend": "PostgresStore",
+    "tenant": "88a28173-2a61-4cbb-92ea-f6b8be4592f3/orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC",
+    "lock_sql": "SELECT pg_advisory_lock(hashtextextended($1,0))",
+    "lock_parameter": "company_id + \"/\" + organization_id",
+    "lock_scope": "One organization-wide pilot session fence, common to local and Railway writers; held through fresh read, intent commit, provider writes and readback.",
+    "intent_durability": "Autocommit durable intent before each provider request; unknown outcomes require reconciliation.",
+    "sqlite": "Local simulation only; prohibited as production cross-host coordination.",
+    "runtime_role": "st_gateway_writer",
+    "existing_credentials_only": true,
+    "runtime_role_can_create_schema": false,
+    "migration": "Existing authorized schema-owner migration path must install reviewed schema and scoped table/sequence grants; no migration/grant was run.",
+    "candidate_ddl_path": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/sql/sms_rest_control.sql",
+    "release_journal_schema": "crm_release",
+    "deployed": false
+  },
+  "shared_holds": {
+    "workflows": [
+      "sms_rest",
+      "qa",
+      "education",
+      "recovery"
+    ],
+    "expiry": "Due timer, never automatic release permission.",
+    "release": "Only exact workflow+token on acknowledged handoff; never clear sms_rest from QA.",
+    "permanent_release_marker": "[STL1 lane1_release <releaseId>]",
+    "hold_projection": "[STH1 qa <releaseId>]",
+    "field": "Lead Batch",
+    "marker_retention_acknowledged_in": "/Users/dellis2/Desktop/Repos/Stephen Close/.worktrees/anthony-sms-90day-rest/WORKFLOW_HOLDS.md",
+    "published_writers_integrated": false,
+    "qa_prototype_production_compatible": false,
+    "qa_adapter_replacement_milestone": 2
+  },
+  "business_rules": {
+    "ownership": "30 continuous days with current closer; verified earlier manual Lost may trigger under the same protections.",
+    "future_calendar_meeting": "Always blocks release. Complete read/cancellation semantics required.",
+    "deals": "Explicit non-won release target; every other active/won deal blocks; protect legacy won.",
+    "original_closer": "Capture durably before any ownership changes; exclude from eventual booking.",
+    "qa_days": 5,
+    "qa_timezone": "America/Chicago",
+    "represented_person": "All verified Webinar origin, including WWWS/external, uses Anthony; other explicitly verified origin uses Mike.",
+    "backlog": "Excluded; no historical release episodes or ledger mutation/backfill."
+  },
+  "policy_manifest": {
+    "qa_rep_id": null,
+    "qa_absence_coverage": null,
+    "webinar_followup_rep_id": null,
+    "calendar_holidays": null,
+    "count_entry_day": null,
+    "daily_cutoff": null,
+    "joe_exception_policy_approved": false,
+    "proposed_exception_max_days": null,
+    "proposed_extension_limit": null,
+    "pilot_cutoff": null,
+    "pilot_allowlist": [],
+    "maximum_admissions": null,
+    "source_age_limit": null,
+    "action_latency_limit": null,
+    "production_writes": false,
+    "activation": false,
+    "qualification_logic": "Unbuilt; written Joe/Anthony criteria required."
+  },
+  "evidence": {
+    "github_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+    "inventory_sha256": "cd0f8b232d0be0c767011696b146e64170b95c19abdfcbf113c3236f8a883d47",
+    "storage_sha256": "af2b60ca6d8035f1656db1b891a6f32f0b25849039277e85bf90aa5343020fb1",
+    "field_metadata_sha256": "44274e3d71dd401fa41464c50fc5acd0b79cf0fc0c74b53047eec0531f30982c",
+    "shared_module_observed_sha256": "c7675f84311df8b66431219979674391a31d49a75950a1f3b015853150db18d9",
+    "shared_module_final_pin": null,
+    "shared_contract_observed_sha256": "78a2b481b1803e0c5059fced1bd96d7f4b252150841408066039afd1aad322ed"
+  },
+  "production_writes": 0,
+  "schema_changes": 0,
+  "jobs_invoked": 0,
+  "ledger_writes": 0
+}

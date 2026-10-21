@@ -2,29 +2,33 @@
   "updated_on": "2026-10-21",
   "execution_order": "strictly_sequential",
   "authority": "User instruction: do not advance to a new milestone until the previous milestone is complete.",
-  "active_milestone": 0,
+  "active_milestone": null,
   "production_activation": false,
   "completion_rule": "Record evidence that the source plan's acceptance criteria are met before advancing. Local implementation, tests, and an unresolved-gate preview alone are not milestone completion.",
   "milestones": [
     {
       "number": 0,
-      "status": "active_incomplete",
-      "remaining": [
-        "Exact deployed automation/runtime and owner/status/outbound writer inventory",
-        "Durable control-store and shared serialization deployment decision",
-        "Agreed hold/marker retention and shared acquisition-source contracts",
-        "Reviewed field/policy manifest and explicit owners/next actions for unresolved gates"
-      ]
+      "status": "complete",
+      "remaining": [],
+      "acceptance_scope": "Source plan milestone 0: exact deployed integration points and unresolved gates recorded; no CRM writes or qualification logic.",
+      "closure_evidence": [
+        "milestone0/README.md",
+        "milestone0/contract.json",
+        "milestone0/writer-map.json",
+        "milestone0/field-manifest.json",
+        "milestone0/integration-map.json"
+      ],
+      "later_gate_owners": "See milestone0/README.md; staffing/calendar/exception/migration/writer adoption/tier/provider/report decisions remain assigned to their acceptance milestones."
     },
     {
       "number": 1,
-      "status": "awaiting_previous_milestone",
+      "status": "next_not_started",
       "existing_work": "Recovered planner and original tests; bounded five-record live diagnostic preview.",
       "remaining": "Required ownership/protection coverage and bounded comparison against the agreed policy; explicit unknowns and no backlog admission."
     },
     {
       "number": 2,
-      "status": "awaiting_previous_milestones",
+      "status": "awaiting_milestone_1_and_own_acceptance",
       "existing_work": "Local QA admission/journal/hold implementation; simulated Close admission and replay tests.",
       "remaining": "Resolved admission prerequisites, approved executable preview, controlled production admission and independent readback/replay/recovery acceptance."
     },
@@ -33,9 +37,24 @@
       "status": "deferred_until_0_through_2_complete",
       "existing_work": "Inactive preliminary disposition/timer planners retained; no further advancement."
     },
-    { "number": 4, "status": "not_started_sequentially_gated" },
-    { "number": 5, "status": "not_started_sequentially_gated" },
-    { "number": 6, "status": "not_started_sequentially_gated_and_written_criteria_required" },
-    { "number": 7, "status": "not_started_sequentially_gated" }
-  ]
+    {
+      "number": 4,
+      "status": "not_started_sequentially_gated"
+    },
+    {
+      "number": 5,
+      "status": "not_started_sequentially_gated"
+    },
+    {
+      "number": 6,
+      "status": "not_started_sequentially_gated_and_written_criteria_required"
+    },
+    {
+      "number": 7,
+      "status": "not_started_sequentially_gated"
+    }
+  ],
+  "last_completed_milestone": 0,
+  "next_milestone": 1,
+  "execution_checkpoint": "Milestone 0 inventory/contracts closed; no milestone 1 work started in this turn."
 }

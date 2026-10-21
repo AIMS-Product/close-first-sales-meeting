@@ -1,0 +1,189 @@
+{
+  "captured_at": "2026-10-21T16:18:48.885652+00:00",
+  "github_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+  "cron_note": "All 17 catalog-related cron-job.org jobs disabled in live GET; active GitHub workflow state is not evidence of an active schedule.",
+  "sources": [
+    {
+      "source": "sync_lead_owner_to_opp.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "afc2c9d59fa933d5f67f25ff1fdd6e6b7553e5afe49f055b59834f2458b8c0b0",
+      "writes": "opportunity.user_id",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Writes non-won opportunity owners from Lead Owner; must skip QA/education/recovery holds and share the fence.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606172,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T155213572674Z-8606172-step1.log"
+    },
+    {
+      "source": "sync_opp_lead_status.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "221b9ddfecce521f3e7cbdcefc3b171859dabe098abf0c752b4eecbb155fd537",
+      "writes": "lead.status_id",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Latest-updated opportunity drives status. Existing HOT protection is not a QA hold contract.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606173,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T160438516281Z-8606173-step1.log"
+    },
+    {
+      "source": "lane2_state.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "ea4860efe71cbd36a4deb5903184662fc0e9a87edddb110191add2f53c973118",
+      "writes": "Recapture State / Entry Source / Owner Team / Sales Team Lane",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Derived-field owner; source snapshot and QA hold must survive reconciliation.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606200,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T154127983599Z-8606200-step1.log"
+    },
+    {
+      "source": "assign_lane2_leads.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "7f26355c2240d3d118edf24cd1a93a777b85e9864ca8fe4b496a70bfbef821de",
+      "writes": "Lead Owner / sales subscriptions / VP THE END owner clearing",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Excluded from broad local runs; manually invocable. Existing allocation uses Recapture State, not a proven tier-to-rep intake contract.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606197,
+      "cron_enabled": false,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "assign_setter_leads.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "0ac3694d1ba9cc76b235d1334c477d51626c16cb48607e5d3412bcf27d8de236",
+      "writes": "Lead Owner / sales subscriptions / VP THE END owner clearing",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Excluded from broad local runs; manually invocable.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606201,
+      "cron_enabled": false,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "assign_tlg_leads.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "54e5724c3bfbd5268dda4f98ba7d51242fee2a443614fc8eccc9e84e357cff08",
+      "writes": "Lead Owner",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Excluded from broad local runs; manually invocable.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606198,
+      "cron_enabled": false,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "update_lane2_reassignment.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "34b61fc25b3c93cf321939dbccbf34770f35357e81d269d19a714bdf7940100e",
+      "writes": "Lead Owner / opportunity.user_id / tasks",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Legacy source remains locally invocable; invocation log exists. Do not reactivate or use it as the new release implementation.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606188,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T145838899770Z-8606188-step1.log"
+    },
+    {
+      "source": "update_lost_deals.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "e6407d7d12f3d73cec1c8502d0d4f491fff0ff5786942e0029e0d61d6ad1992a",
+      "writes": "Lead Owner / Handraiser / tasks",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Legacy prior-day Lost routing remains locally invocable; invocation log exists. Not an approved QA/tier route.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606193,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T145840793409Z-8606193-step1.log"
+    },
+    {
+      "source": "update_sales_lane.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "701e4c01ef3fc58496a3668ce216b5c0a3d64919642f65957e2d335b18c995f7",
+      "writes": "Sales Team Lane",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Legacy overlapping field writer; local invocation log exists alongside lane2_state.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606194,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T145850117035Z-8606194-step1.log"
+    },
+    {
+      "source": "no_show_recovery.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "b1f1582719cf9e36eb4d8e000adbb8d490820c5e79a27a28a7fafd56e7a69b9b",
+      "writes": "No-show recovery custom field",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Does not own new QA admission; shared hold policy must cover this lead writer.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606184,
+      "cron_enabled": false,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "outcome_sync.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "d772ef3e6459ed2501621bc42461800a9038c51d6c7952f37c23a465c0ce3ba0",
+      "writes": "Meeting outcome / opportunity status and related sales fields",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Provider outcome writes must preserve won records and coordinate relevant held-lead status changes.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": 8606174,
+      "cron_enabled": false,
+      "latest_local_invocation_log": "/private/tmp/stephen-close-local-runs/20261021T155030682406Z-8606174-step1.log"
+    },
+    {
+      "source": "create_lane2_views.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "be3d0d1ea877b77acfb569d3daf735fa6b9cb1fc43bf89b530c40491eff6a2f2",
+      "writes": "Close saved views and dial queues",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Manual dispatch surface; current published source has no STH1 exclusion.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": null,
+      "cron_enabled": null,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "vp_end_release.py",
+      "source_revision": "ca923740142adecc08f24a073f7588edc8fd8c4b",
+      "source_sha256": "a026bf47996e648b2acb279ec853445aff41700156a2f0b925c60d78f8afb925",
+      "writes": "Lead Owner via assigner callback",
+      "shared_hold_hook_in_published_source": false,
+      "notes": "Helper invoked by assigners; terminal task can clear ownership immediately in published source.",
+      "integration_owner": "SMS/shared-writer session",
+      "job_id": null,
+      "cron_enabled": null,
+      "latest_local_invocation_log": null
+    },
+    {
+      "source": "close_status_cycle.py / close_status_apply_batch.py",
+      "runtime": "Railway close-status-maintenance-worker",
+      "service_id": "5c74cb07-e5ad-46a4-ad1a-e7e5f9fc8dba",
+      "deployment_id": "0e4c04d7-546c-4064-902e-61a026fb9b15",
+      "source_revision": "d780d08116c5fd3da0b6585e0d7bda6a1e029ede",
+      "writes": "Lead/opportunity native statuses",
+      "integration_owner": "SMS/shared-writer session plus maintenance owner",
+      "notes": "Separate /data volume and existing active-closer/suppression policy. Keep service and hourly schedule unchanged; new holds require shared guard before QA activation."
+    },
+    {
+      "source": "ownerSinceWorker.ts / ownerSinceRepository.ts",
+      "runtime": "Railway close-owner-since-worker",
+      "service_id": "0b219e51-dfb6-495c-ba7f-9b614cead291",
+      "deployment_id": "0f48aa2a-5720-4384-9b5f-451f04ece144",
+      "writes": "Current Owner Since plus separate operational queue/control state",
+      "integration_owner": "Existing ownership worker owner",
+      "notes": "Continue genuine ownership tracking across QA transfers; do not suppress clock tracking just because QA holds a lead. It does not assign Lead Owner or native statuses."
+    },
+    {
+      "source": "GHL / Zapier / Close native sales sequences and manual imports",
+      "runtime": "Provider-side or external/manual",
+      "writes": "Sales messaging, registration and potentially source/assignment integrations",
+      "integration_owner": "Stephen/marketing; Jess identifies current workflow owner",
+      "notes": "Referenced in existing marketing docs, not certified live by this inventory. Exact affected integrations and outbound hold checks remain activation gates; no messages sent."
+    }
+  ]
+}

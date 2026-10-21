@@ -1,0 +1,88 @@
+{
+  "captured_on": "2026-10-21",
+  "surfaces": [
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/databricks/notebooks/lane2_new_leads_booked_contract.py",
+      "purpose": "SteelTrap scheduled-720-hour booking contract",
+      "exists": true,
+      "sha256": "f58ad2a47dce1bd1f5f2844eae493145d6fdb8f5a699cc56cc27fb7ad7383c33",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 4; no release override added"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/databricks/notebooks/lane2_new_leads_booked_runtime.py",
+      "purpose": "SteelTrap booking runtime",
+      "exists": true,
+      "sha256": "0c5a8996bf5b05350807d401c6911cdecbe8f41009fe4f4ba7b218477352d18b",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 4; actual booking actor/source pins must remain intact"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/databricks/notebooks/lane2_new_leads_booked_publication.py",
+      "purpose": "SteelTrap booking publication",
+      "exists": true,
+      "sha256": "c1b0d2bd611ff75d1a7fc7e3dec2a6d5a1094b26465634249ac929fd2969e4cc",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 4; publication/identity/fence acceptance remains required"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/Stephen Close/mtd-funnel-dashboard/lane2_mtd.py",
+      "purpose": "Separate 60-day MTD booking selection",
+      "exists": true,
+      "sha256": "7144a2dcc7ace4e0b0bb12342f1b948fd87ab5c9b176661a000f85e7a28850d1",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 4; do not collapse this with scheduled-720-hour SteelTrap"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/services/steeltrap-gateway/src/voc/avomaVocAdapter.ts",
+      "purpose": "Existing Avoma enrichment adapter",
+      "exists": true,
+      "sha256": "2a7ca4746894ee214e7438532152063a340bdf79e09fdf32117b4797a72d459b",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 5; explicit QA call mapping and reason taxonomy unresolved"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/services/steeltrap-gateway/src/voc/closeVocCall.ts",
+      "purpose": "Canonical Close-call identity",
+      "exists": true,
+      "sha256": "d51302424b481d91bd95c8088514cd3261d1787ba9da8da01f11cdd1ac7861fe",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 5; structured QA purpose mapping unresolved"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/SteelTrapAuditLog/databricks/notebooks/voc_silver_to_gold_lakebase.py",
+      "purpose": "VOC serving path",
+      "exists": true,
+      "sha256": "ddbecbc61e2e4930114baa29adb7899225aa8f3462fa01254a775df3e98f8d30",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 5; report grain, taxonomy and original-closer joins unresolved"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/Stephen Close/outputs/sync_lead_tier_tags.py",
+      "purpose": "Existing age-derived Lead Tier tagger",
+      "exists": true,
+      "sha256": "8816733382fe27ed9310bc37e7a7b5aec270b365e610d5cf25718514f656d63a",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 3; not proof of deployed tier-to-rep intake"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/BTC/BTC-Systems/systems/marketing/ghl-workflows.md",
+      "purpose": "Form/GHL/Zapier/Zoom reference",
+      "exists": true,
+      "sha256": "11e42aaea74f3ec1c608f7c5f546d6b84985b8193c49fdd1845c9446f9064ab4",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 3; actual provider registration receipt and next occurrence unresolved"
+    },
+    {
+      "path": "/Users/dellis2/Desktop/Repos/BTC/BTC-Systems/systems/marketing/qa-events.md",
+      "purpose": "Q&A invitation reference and existing Lane 1 fence",
+      "exists": true,
+      "sha256": "54e76bcb3ffed7b9ea6614e39026b5d2031aa74663d94daec281f232c08f9bda",
+      "verification_level": "local source/reference only; no new production operation invoked",
+      "gate": "milestone 3; not an actual registration adapter"
+    }
+  ],
+  "cash_receipt_source": "Unconfirmed; actual collected-cash feed and receipt-to-booking attribution required before milestone 4 commission evidence.",
+  "qualified_show_authority": "Unconfirmed; do not infer from readiness flags or current opportunity value.",
+  "jobs_invoked": 0
+}
