@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Refreshed exact3900 approved initial pool, all3900 still pass current meeting/task/manual/age checks. Exact two-field preview appends Released - Original Closer and assigns Dom Ellis as temporary holding owner. No production writes/activation. Await concrete preview approval before cleanup; recurring maintenance follows successful cleanup.",
+  "execution_checkpoint": "Initial3900-lead cleanup complete and independently verified. Each owned by Dom with original-closer release label. Tom remains Scott-owned/manual Yes.3900 accepted two-field updates,9 reconciled429 rejections,zero unresolved. Continue recurring first-meeting date maintenance and release implementation; production activation remains off.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -316,10 +316,11 @@
         "Obtain approval for the concrete production handoff packet; pool inclusion is not release activation."
       ],
       "temporary_staging_owner": "Dom Ellis",
-      "current_handoff_scope": "Assign Lead Owner to Dom and append original-closer release label. QA admission deferred."
+      "current_handoff_scope": "Assign Lead Owner to Dom and append original-closer release label. QA admission deferred.",
+      "execution_status": "All3900 temporarily staged under Dom; QA admission remains inactive"
     },
     "initial_cleanup_staging": {
-      "status": "exact_preview_ready_awaiting_production_approval",
+      "status": "completed_independently_verified",
       "as_of": "2026-10-22T22:52:31.853056+00:00",
       "scope": 3900,
       "proposed": 3900,
@@ -334,13 +335,26 @@
       ],
       "qa_admission": false,
       "qa_calendar_required_for_this_staging_step": false,
-      "production_writes": 0,
+      "production_writes": 3900,
       "activation": false,
       "batch_digest": "3a5c0528e02648f4496dc704a2e809c22de318f6323550f0e007adf7c61b717c",
       "preview": "evidence/owner-clear-3900-preview-20261022/staged-preview.html",
       "plans": "evidence/owner-clear-3900-preview-20261022/staged-plans.json",
-      "report": "audit/dom-staging-cleanup-preview-2026-10-22.md",
-      "recurring_step": "After cleanup approval, execution and readback; not activated or represented as completed."
+      "report": "audit/dom-staging-cleanup-execution-2026-10-22.md",
+      "recurring_step": "After cleanup approval, execution and readback; not activated or represented as completed.",
+      "approval_reference": "Direct user: I approve (exact 3900-lead preview)",
+      "approval_enabled": true,
+      "verified": 3900,
+      "execution_snapshot_at": "2026-10-22T23:40:28.935176+00:00",
+      "execution_evidence": "evidence/staged-release-dom-execution-20261022/",
+      "http_put_attempts": 3909,
+      "explicit_429_rejections": 9,
+      "skipped": 0,
+      "recovery": 0,
+      "remaining": 0,
+      "final_native_matches": 3900,
+      "tom_exclusion_preserved": true,
+      "final_readback": "evidence/staged-release-dom-execution-20261022/run-20261022T233919015069/independent-verification.json"
     }
   },
   "pending_requirement_amendment": {
