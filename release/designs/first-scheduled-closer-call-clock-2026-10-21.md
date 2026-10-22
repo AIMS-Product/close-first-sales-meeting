@@ -1,5 +1,9 @@
 # First scheduled closer-call clock
 
+**Superseded clock rules:** the user approved the [October 22 first-meeting amendment](first-meeting-clock-amendment-2026-10-22.md). The current rule uses the earliest scheduled meeting in the current closer/stint and counts canceled bookings. The V1 title/type ambiguity and wait-for-replacement rules below are historical.
+
+## Historical V1 design
+
 Status: Business clock rules confirmed; V1 read-only date preview implemented; production writer/shared-fence cutover and replacement-ID source gates remain open
 Date: 2026-10-21
 Related: October 20 lead-release implementation plan; milestones 0–2; existing owner-since worker

@@ -13,16 +13,16 @@ describe('bounded first-call date preview', () => {
       originalCloserId: 'user_closer', leadBatch: { before: 'Keep this text', after: 'Keep this text' },
       qaRepId: null, proposedTagAndOwnerChanges: [], executable: false })
   })
-  it('proposes unsetting a canceled first-call clock, without any QA handoff', () => {
+  it('counts the first canceled booking without any QA handoff', () => {
     const raw = sample(); raw.rows[0].meetings[0].status = 'canceled'
     const result = buildFirstCallPreview(raw)
-    expect(result.proposedDateChanges[0].after).toBeNull()
-    expect(result.rows[0].clock.state).toBe('awaiting_replacement')
+    expect(result.proposedDateChanges[0].after).toBe('2026-09-21T18:30:00.000Z')
+    expect(result.rows[0].clock.state).toBe('verified')
     expect(result.proposedTagAndOwnerChanges).toEqual([])
   })
-  it('holds an unlinked replacement with no proposed date change', () => {
+  it('counts the first meeting regardless of a reschedule title', () => {
     const raw = sample(); raw.rows[0].meetings[0].title = 'Rescheduled Call'; raw.rows[0].meetings[0].salesCallTier = null
-    expect(buildFirstCallPreview(raw).proposedDateChanges).toEqual([])
+    expect(buildFirstCallPreview(raw).proposedDateChanges[0].after).toBe('2026-09-21T18:30:00.000Z')
   })
   it('does not propose an unchanged date written with an equivalent offset', () => {
     const raw = sample(); const value = '2026-09-21T13:30:00-05:00'

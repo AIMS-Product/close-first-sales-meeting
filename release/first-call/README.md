@@ -1,5 +1,9 @@
 # V1 — Owned Since date preview
 
+**Current update — October 22:** the [V2 first-meeting rule](../designs/first-meeting-clock-amendment-2026-10-22.md) counts canceled bookings and selects the earliest scheduled meeting without title/type filtering. The 471-case read-only reassessment resolves 466 meeting dates; five use the approved no-meeting ownership fallback. A new 466-date correction packet is prepared, not applied. The separately approved 1,484 + 196 corrections (1,680 total) are complete and verified. Ongoing worker and QA activation remain incomplete.
+
+## Historical V1 preview record
+
 October 21, 2026. The user narrowed V1 to the first scheduled closer-call date,
 then the persistent Lead Batch release tag and designated QA ownership at 30 days.
 Later routing, education, compensation and reporting remain tracked and deferred.

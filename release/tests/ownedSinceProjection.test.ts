@@ -18,12 +18,12 @@ describe('V1 owned-since date coordinator', () => {
     expect(h.writeDate).toHaveBeenCalledOnce()
     expect(h.raw.rows[0].proof.since_at).toBe('2026-09-20T12:00:00Z')
   })
-  it('allows an unset canceled-call clock without releasing the lead', async () => {
+  it('keeps the scheduled canceled-booking clock without releasing the lead', async () => {
     const h = harness(); h.raw.rows[0].meetings[0].status = 'canceled'
     const plan = planOwnedSinceUpdates(h.raw, { pilotId: 'date-test' })[0]
-    expect(plan.after).toBeNull()
+    expect(plan.after).toBe('2026-09-21T18:30:00.000Z')
     await applyOwnedSince(plan, activation(plan), h.ports)
-    expect(h.raw.rows[0].lead['custom.cf_since']).toBeNull()
+    expect(h.raw.rows[0].lead['custom.cf_since']).toBe(plan.after)
     expect(h.raw.rows[0].lead['custom.cf_owner']).toBe('user_closer')
   })
   it('retains the first-call pin when its date moves and the existing projection differs from assignment', async () => {

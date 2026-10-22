@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Original 1484 and separately approved additional 196 Owned Since corrections completed and independently verified (1680 total). No release/QA admission or later milestone advancement. Initial-wave release list requires refreshed preview and approval.",
+  "execution_checkpoint": "User amended clock to first meeting including canceled bookings. V2 local planner built; exact471-case native/Lakebase read-only reassessment resolves466 meetings and5 no-meeting ownership fallbacks. New466 date proposals remain unapproved/unapplied. Prior1680 verified corrections preserved; no release activation or milestone advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -211,13 +211,28 @@
       "summary": "first-call/additional-date-corrections-execution-2026-10-22.md",
       "release_writes": 0,
       "ledger_mutations": 0
+    },
+    "first_meeting_v2_reassessment": {
+      "policy": "first_scheduled_closer_meeting.v2",
+      "scope": 471,
+      "resolved_meeting_dates": 466,
+      "meeting_30_plus": 448,
+      "meeting_under_30": 18,
+      "no_first_meeting_ownership_fallback": 5,
+      "unresolved": 0,
+      "proposed_date_corrections": 466,
+      "date_write_approval": false,
+      "production_writes": 0,
+      "release_activation": false,
+      "private_preview": "evidence/first-meeting-clock-v2-20261022/preview.html",
+      "existing_durable_pins_preserved": true
     }
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",
     "source": "User relayed Joe and clarified directly",
-    "clock": "Scheduled occurrence of first closer sales call; move with verified reschedules; new first call each ownership stint",
-    "cancellation_without_replacement": "Confirmed: wait for a replacement; clock unset until its verified scheduled date is available. Canceled date retained only as historical evidence; unrelated follow-up cancellation does not reset the first-call clock.",
+    "clock": "V2: earliest scheduled meeting with the current closer in the current ownership stint; ignore meeting title/type; use scheduled occurrence, not booking creation.",
+    "cancellation_without_replacement": "Superseded on 2026-10-22 by direct user: canceled bookings count; retain their scheduled occurrence in the earliest-meeting selection.",
     "design": "designs/first-scheduled-closer-call-clock-2026-10-21.md",
     "activation_blocked": true,
     "observe_only_date_preview_implemented": true,
@@ -226,6 +241,7 @@
       "Milestone 1 first-call/reschedule clock proof",
       "Milestone 2 journal/preview/admission race proof under new clock"
     ],
-    "historical_acceptance": "Existing closure/test records certify the earlier assignment-clock versions only"
+    "historical_acceptance": "Existing closure/test records certify the earlier assignment-clock versions only",
+    "latest_design": "designs/first-meeting-clock-amendment-2026-10-22.md"
   }
 }

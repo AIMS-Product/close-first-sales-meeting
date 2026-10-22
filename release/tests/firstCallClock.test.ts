@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveFirstCallClock, type FirstCallInput } from '../src/release/firstCallClock.js'
+import { resolveFirstCallClock, type FirstCallInput } from '../src/release/firstCallClockV1.js'
 
 const at = '2026-10-21T18:30:00Z'
 const scheduled = '2026-09-21T18:30:00Z'
