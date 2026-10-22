@@ -1,5 +1,11 @@
 # Approved initial release pool — October 22, 2026
 
+**Later handoff amendment:** the user chose Dom Ellis as a temporary holding owner
+and `Released - [Original Closer]` as the visible Lead Batch label. See the
+[current exact two-field preview](dom-staging-cleanup-preview-2026-10-22.md).
+The remaining QA-admission requirements below apply to later QA rollout, not this
+temporary staging step. Original pool/evidence counts remain unchanged.
+
 The user explicitly approved adding the exact 856 historically classified leads to
 the proposed initial release pool. The merged pool is **3,900 unique leads**:
 3,044 previously screened candidates plus 856 additions, with zero overlap.

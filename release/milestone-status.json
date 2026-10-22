@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "User-approved exact 856 historical additions merged with 3044 screened candidates: 3900 unique proposed initial releases, 1277 exclusions preserved including Tom. Pool membership classification complete; no CRM writes or activation. Milestone 2 production acceptance remains pending.",
+  "execution_checkpoint": "Refreshed exact3900 approved initial pool, all3900 still pass current meeting/task/manual/age checks. Exact two-field preview appends Released - Original Closer and assigns Dom Ellis as temporary holding owner. No production writes/activation. Await concrete preview approval before cleanup; recurring maintenance follows successful cleanup.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -314,7 +314,33 @@
         "Resolve applicable QA calendar/coverage/source/exception and integration gates for the handoff packet.",
         "Refresh current owner, upcoming meeting/task and manual exclusion protections immediately before approved execution.",
         "Obtain approval for the concrete production handoff packet; pool inclusion is not release activation."
-      ]
+      ],
+      "temporary_staging_owner": "Dom Ellis",
+      "current_handoff_scope": "Assign Lead Owner to Dom and append original-closer release label. QA admission deferred."
+    },
+    "initial_cleanup_staging": {
+      "status": "exact_preview_ready_awaiting_production_approval",
+      "as_of": "2026-10-22T22:52:31.853056+00:00",
+      "scope": 3900,
+      "proposed": 3900,
+      "excluded": 0,
+      "unresolved": 0,
+      "target_owner": "Dom Ellis",
+      "target_close_user_id": "user_hqv8aEy844FqW29HDFof8hPyBiJx1XBxaDkdUtqc1Qp",
+      "tag_format": "Released - [Original Closer Name]",
+      "changed_fields": [
+        "Lead Owner",
+        "Lead Batch"
+      ],
+      "qa_admission": false,
+      "qa_calendar_required_for_this_staging_step": false,
+      "production_writes": 0,
+      "activation": false,
+      "batch_digest": "3a5c0528e02648f4496dc704a2e809c22de318f6323550f0e007adf7c61b717c",
+      "preview": "evidence/owner-clear-3900-preview-20261022/staged-preview.html",
+      "plans": "evidence/owner-clear-3900-preview-20261022/staged-plans.json",
+      "report": "audit/dom-staging-cleanup-preview-2026-10-22.md",
+      "recurring_step": "After cleanup approval, execution and readback; not activated or represented as completed."
     }
   },
   "pending_requirement_amendment": {
