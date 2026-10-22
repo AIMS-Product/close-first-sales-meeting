@@ -69,6 +69,15 @@ describe('one-time settled historical date correction',()=>{
     await expect(applyOwnedSince(h.plan,h.activation,h.ports)).rejects.toThrow('date_projection_recovery_required')
     expect(h.writeDate).toHaveBeenCalledOnce()
   })
+  it.each(['2026-10-21T18:00:00Z','2026-10-23T18:00:00Z','invalid'])('rejects invalid or stale metadata timestamps before intent: %s',async metadataCapturedAt=>{
+    const h=historicalHarness();Object.assign(h.raw,{metadataCapturedAt})
+    await expect(applyOwnedSince(h.plan,h.activation,h.ports)).rejects.toThrow('date_projection_metadata_changed_or_stale')
+    expect(h.journal.begin).not.toHaveBeenCalled();expect(h.writeDate).not.toHaveBeenCalled()
+  })
+  it('accepts recent native metadata without renewing its source timestamp',async()=>{
+    const h=historicalHarness();Object.assign(h.raw,{metadataCapturedAt:at})
+    await expect(applyOwnedSince(h.plan,h.activation,h.ports)).resolves.toEqual({state:'verified',writes:1})
+  })
   it('records recovery if the running worker changes between the PUT and readback',async()=>{
     const h=historicalHarness(),write=h.writeDate.getMockImplementation()!
     h.writeDate.mockImplementationOnce(async plan=>{

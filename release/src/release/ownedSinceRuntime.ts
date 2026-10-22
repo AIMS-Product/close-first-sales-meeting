@@ -53,6 +53,7 @@ export function createHistoricalOwnedSinceRuntime(input: Parameters<typeof creat
 /** Exact-lead native reads using the existing Python runtime, credentials and bounded collector. */
 export function createOwnedSinceRuntime(input: { pool: Pool; apiKey: string; python: string; evidenceDirectory: string }): DateProjectionPorts {
   if (!input.python.endsWith('/.local-automation-venv/bin/python')) throw new Error('existing_python_runtime_required')
+  let metadataCacheFrom: string | undefined
   return { journal: new PgOwnedSinceJournal(input.pool), writeDate: createOwnedSinceDateWriter(input.apiKey),
     now: () => new Date().toISOString(),
     async readFresh(plan) {
@@ -61,10 +62,16 @@ export function createOwnedSinceRuntime(input: { pool: Pool; apiKey: string; pyt
       const output = join(directory, 'capture')
       try {
         await run(input.python, [fileURLToPath(new URL('../../read_qa_sample.py', import.meta.url)),
-          '--lead-id', plan.leadId, '--first-call', '--limit', '1', '--output', output],
+          '--lead-id', plan.leadId, '--first-call', '--limit', '1', '--output', output,
+          ...(metadataCacheFrom ? ['--metadata-cache-from', metadataCacheFrom] : [])],
         { timeout: 120_000, maxBuffer: 64 * 1024, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
       } catch { throw new Error('fresh_owned_since_source_unavailable') }
-      return JSON.parse(await readFile(join(output, 'raw.json'), 'utf8')) as FirstCallEvidence
+      const source = join(output, 'raw.json')
+      const raw = JSON.parse(await readFile(source, 'utf8')) as FirstCallEvidence
+      // Only field/status definitions may be reused, with their original native
+      // timestamp and source hash. Every lead/calendar/deal/owner read stays live.
+      metadataCacheFrom = source
+      return raw
     },
   }
 }

@@ -11,6 +11,7 @@ import sys
 import psycopg
 from psycopg.rows import dict_row
 import requests
+from field_metadata import read_field_metadata
 
 COMPANY = '88a28173-2a61-4cbb-92ea-f6b8be4592f3'
 ORG = 'orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC'
@@ -38,6 +39,7 @@ def main():
     parser.add_argument('--sample-from', help='Reuse an existing bounded sample; never expands its lead scope')
     parser.add_argument('--lead-id', help='Read one exact pilot lead')
     parser.add_argument('--first-call', action='store_true', help='Include native calendar identity and closer evidence')
+    parser.add_argument('--metadata-cache-from', help='Reuse only native field/status definitions for at most 30 seconds')
     args = parser.parse_args()
     if not 1 <= args.limit <= 5:
         parser.error('Limit must be 1 through 5')
@@ -126,11 +128,8 @@ def main():
                 raise ValueError('Sample ownership changed; bounded sample requires review')
             scan = connection.execute('select scanned_through from app.close_owner_since_scan where company_id=%s',
                                       (COMPANY,)).fetchone()
-    definitions = {key: get('/custom_field/lead/' + field + '/') for key, field in FIELDS.items()}
-    for key, field in definitions.items():
-        if field.get('organization_id') != ORG or field.get('id') != FIELDS[key]:
-            raise ValueError('Field scope mismatch')
-    status = {kind: get('/status/' + kind + '/')['data'] for kind in ('lead', 'opportunity')}
+    definitions, status, metadata_at, metadata_source = read_field_metadata(
+        get, FIELDS, ORG, args.metadata_cache_from)
     evidence = []
     requested_fields = 'id,display_name,organization_id,status_id,date_created,date_updated,' + ','.join('custom.' + field for field in FIELDS.values())
     for proof in proofs:
@@ -153,6 +152,7 @@ def main():
                          'dealsComplete': True, 'meetingsComplete': True,
                          'capturedAt': datetime.now(timezone.utc).isoformat()})
     output = {'companyId': COMPANY, 'organizationId': ORG, 'fields': FIELDS, 'definitions': definitions,
+              'metadataCapturedAt': metadata_at, 'metadataSource': metadata_source,
               'statuses': status, 'closerIds': ids, 'closerRoster': closers, 'databaseIdentity': identity,
               'ownershipQuerySha256': hashlib.sha256(query.encode()).hexdigest(), 'rows': evidence,
               'ownershipScanAt': scan['scanned_through'] if scan else None,

@@ -114,6 +114,12 @@ function assertFresh(plan: OwnedSincePlan, raw: FirstCallEvidence, expected: str
       !Number.isFinite(captureAge) || captureAge < 0 || captureAge > activation.maximumSourceAgeMs)
     throw new Error('date_projection_source_changed_or_unverified')
   const definition = (raw as FirstCallEvidence & { definitions?: Record<string, Record<string, unknown>> }).definitions?.since
+  const metadataAt=(raw as FirstCallEvidence & {metadataCapturedAt?:string}).metadataCapturedAt
+  if(metadataAt!==undefined){
+    const metadataAge=Date.parse(at)-Date.parse(metadataAt)
+    if(!Number.isFinite(metadataAge)||metadataAge<0||metadataAge>activation.maximumSourceAgeMs)
+      throw new Error('date_projection_metadata_changed_or_stale')
+  }
   if (!definition || definition.id !== plan.fieldId || definition.organization_id !== plan.organizationId ||
       definition.name !== 'Current Owner Since' || definition.type !== 'datetime' || definition.accepts_multiple_values === true)
     throw new Error('date_projection_field_contract_unverified')

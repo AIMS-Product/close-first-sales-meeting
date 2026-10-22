@@ -81,6 +81,24 @@ Additional private evidence:
 - `current-owner-scan-20261022/progress-0042.json`: read-only journal/digest comparison
   and current scan checkpoint at 18:57:48 UTC.
 
+### Repeated metadata reads
+
+At the 82-record verified prefix, the local runner stopped at a chunk boundary to
+reduce repeated field/status-definition reads. Only native metadata may now be reused
+for at most 30 seconds, retaining its original timestamp, source file and SHA-256 hash.
+Malformed, stale, future-dated, foreign or incomplete metadata triggers fresh native
+reads. Reuse never renews the timestamp. The date writer additionally checks metadata
+against its existing source-age limit. Every lead, meeting, deal, roster and ownership
+read remains live, and the original pre-intent and post-PUT checks remain in place.
+
+All 290 release tests and five Python metadata tests pass; typecheck, build and Python
+compilation pass. A live read-only comparison of one already-corrected approved lead
+matched native definitions/statuses exactly, preserved their timestamp, reread ownership
+and reduced the second capture from 12 GETs to four live lead/calendar/deal GETs.
+See `metadata-native-validation.json` and `metadata-optimization-tests.json` under the
+current-scan evidence directory. The approved batch/dates, 120-second ownership-scan
+gate, write budgets, locks and uncertainty handling are unchanged.
+
 ## Continuation and recovery rules
 
 1. Verify the same deployed worker proof and a current native ownership scan. Do not
