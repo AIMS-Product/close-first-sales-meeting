@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "All 1484 approved Current Owner Since corrections completed and independently read back; all owners match, zero unresolved. Original four exclusions preserved. No release/QA writes or later milestone advancement.",
+  "execution_checkpoint": "Original 1484 and separately approved additional 196 Owned Since corrections completed and independently verified (1680 total). No release/QA admission or later milestone advancement. Initial-wave release list requires refreshed preview and approval.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -193,7 +193,24 @@
       "activation": false,
       "report": "audit/initial-release-wave-2026-10-22.md",
       "private_age_preview": "evidence/initial-release-wave-20261022/lakebase-confirmation/age-preview.html",
-      "recurring_policy_unchanged": true
+      "recurring_policy_unchanged": true,
+      "additional_date_corrections_completed": 196
+    },
+    "initial_wave_additional_date_corrections": {
+      "updated_on": "2026-10-22",
+      "approved_records": 196,
+      "verified_corrections": 196,
+      "production_datetime_writes": 196,
+      "recovery_corrections": 0,
+      "held_corrections": 0,
+      "remaining": 0,
+      "scope_expanded": false,
+      "batch_digest": "727d186252f8af342a91e3bb599b6d588724bb9789d0aacebd4f8a501bdc74e5",
+      "status": "completed_independently_verified",
+      "final_readback": "evidence/initial-wave-date-corrections-20261022/final-readback/summary.json",
+      "summary": "first-call/additional-date-corrections-execution-2026-10-22.md",
+      "release_writes": 0,
+      "ledger_mutations": 0
     }
   },
   "pending_requirement_amendment": {

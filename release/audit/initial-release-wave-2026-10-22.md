@@ -1,5 +1,10 @@
 # Initial release wave — dry run and Lakebase age confirmation
 
+**Execution update:** the user subsequently approved the exact 196 additional date
+corrections. All 196 are applied and independently verified, with no release writes.
+See [the completed additional correction record](../first-call/additional-date-corrections-execution-2026-10-22.md).
+The screening and age counts below remain the original fixed snapshot.
+
 Status: **dry run complete; no release writes or activation approved**. Milestone 2
 remains active; later milestones have not advanced.
 
