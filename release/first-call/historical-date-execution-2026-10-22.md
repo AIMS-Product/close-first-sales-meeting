@@ -1,6 +1,10 @@
 # Approved historical Owned Since corrections — execution checkpoint
 
-Status: **stopped for ownership-scan freshness; batch incomplete**.
+Status: **approved batch continuing; initial recovery resolved; batch incomplete**.
+
+The October 22 18:57:48 UTC read-only checkpoint verified **42 corrections**, **zero
+recovery states**, and **1,442 remaining**. Active two-record continuation results under
+`release/evidence/current-owner-scan-20261022/` are authoritative for subsequent progress.
 
 The user approved exactly 1,484 date-only corrections on October 22, starting with five
 and requiring readback, zero-write replay and persistence before continuing. The batch
@@ -11,9 +15,10 @@ the direct authorization is recorded separately in the private approved file.
 | Scope | Result |
 | --- | --- |
 | First five | Five PUTs, five verified; independent post-scan persistence and live zero-write replay passed |
-| Next five | Five PUT attempts; four verified; final record retained in recovery |
+| Next five | Five PUT attempts; original final-record recovery subsequently reconciled with zero additional PUTs |
 | Independent native readback | All ten approved dates match; captured owner/status/tag/source fields, genuine assignment/event and first-call pins unchanged |
-| Remaining approved records | 1,474 unattempted |
+| Verified at latest stored checkpoint | 42; every stored plan's approved semantics and original digest verified |
+| Remaining approved records at checkpoint | 1,442 |
 | QA admissions / owner, status, tag writes / ledger mutations | Zero |
 
 ## Execution and recovery evidence
@@ -48,17 +53,46 @@ V1 hash. Missing/extra fields and changed values remain rejected. Actual Postgre
 roundtrip replay/reconciliation tests pass, and the live first-five replay passed.
 The approved business batch and date values were not changed.
 
-## Resume only after current ownership evidence is available
+## Current scan and continuation
+
+The user requested a current scan and continuation. Automatic approval review rejected
+a proposed local scan that would enqueue ownership signals and advance the shared cursor,
+because those controls could trigger existing worker writes beyond this correction batch.
+That action was not executed. The safer alternative performed a forced-read-only
+incremental Close scan using the unchanged native client/classifier: 90 recent events,
+one classified signal, no production writes. The original worker advanced its own scan
+into the allowed window; no manual queue or cursor writes were needed.
+
+The tenth record was reconciled through the existing CLI with `attempts: 0` and a
+verified outcome. The two-record runner now waits for the existing worker's scan before
+each chunk. Its local scheduling headroom is 75 seconds; the production writer's original
+120-second scan-age gate and all source/owner/hold/intent/readback checks are unchanged.
+The earlier conservative supervisor was retired only after its in-flight child completed.
+
+Additional private evidence:
+
+- `historical-date-review-20261022/reconcile-offset9-20261022/`: first read-only attempt
+  stopped as its scan window expired; zero PUTs.
+- `current-owner-scan-20261022/capture-1792694356177/`: read-only current scan and source.
+- `current-owner-scan-20261022/continuation-*/reconcile-00009/results.json`: successful
+  recovery reconciliation; zero PUTs.
+- `current-owner-scan-20261022/continuation-*/apply-*/results.json` and
+  `continuation-v2-*/apply-*/results.json`: per-chunk outcomes; fresh output paths.
+- `current-owner-scan-20261022/progress-0042.json`: read-only journal/digest comparison
+  and current scan checkpoint at 18:57:48 UTC.
+
+## Continuation and recovery rules
 
 1. Verify the same deployed worker proof and a current native ownership scan. Do not
    advance the cursor manually, weaken the freshness gate, or change genuine ownership
    dates to first-call dates.
-2. Run the exact approved CLI with `--mode reconcile --offset 9 --limit 1` and a new
-   output directory. This mode forbids provider PUTs. Verify the recovery becomes
-   verified with zero PUT attempts. If any source has changed, retain the stop for review.
-3. Reconfirm the ten attempted records and approved digest; resume only unattempted
-   offset 10 onward in smaller chunks with fresh-scan headroom. Any uncertainty stops
-   continuation. Do not replay an uncertain PUT.
+2. The original offset-9 recovery is resolved. Reconcile any subsequent recovery only
+   with explicit `--mode reconcile` and its exact offset/limit in a new output directory.
+   That mode forbids provider PUTs. A changed source retains the stop for review.
+3. Check whether the existing local runner is active before launching another one.
+   Validate the current verified prefix against the approved digest, then continue only
+   unattempted records. The existing runner stops on any uncertain outcome; never repeat
+   an uncertain PUT or silently widen the approved date values or lead scope.
 4. Independently verify final native values, durable states and counts for the approved
    IDs before declaring the 1,484-record correction complete.
 

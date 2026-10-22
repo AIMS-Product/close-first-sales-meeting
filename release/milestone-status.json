@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Exact 1,484 historical date-only batch approved. Ten PUTs attempted: nine durable verified and one recovery after its post-write scan age reached 122.449 seconds against the unchanged 120-second limit. Independent native readback matches all ten dates and unchanged captured fields/genuine ownership. First-five post-scan persistence and zero-write replay passed. All 286 tests pass including the JSONB replay fix (331ea0a3). Batch stopped; remaining 1,474 unattempted. Resume with read-only reconciliation of offset 9 after scan freshness recovers, then smaller chunks from offset 10. No ongoing first-call/QA activation or milestone 3 advancement.",
+  "execution_checkpoint": "Current incremental read-only scan completed (90 native events); no manual ownership queue/checkpoint mutations. The original worker caught up; tenth date reconciled with zero PUTs. 42 of 1,484 approved dates verified and no recovery outstanding at the saved checkpoint; remaining batch continues in chunks of two under unchanged guards. No ongoing first-call/QA activation or later milestone advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -151,25 +151,25 @@
       "tests_passed": 286,
       "native_exact_lead_matches": 5,
       "maximum_records_per_chunk": 5,
-      "production_writes": 10,
+      "production_writes": 42,
       "approval_enabled": true,
       "executor_invoked": true,
       "date_clears": 0,
       "qa_admissions": 0,
       "ongoing_worker_rollout_completed": false,
-      "execution_status": "stopped_for_scan_freshness_after_one_write",
+      "execution_status": "approved_batch_continuing_under_original_guards",
       "approved_batch_digest": "0d42816b13c2fc48d050b24c3cd7bdc1d71a8a5c9754cdb64df2fc2dfa65aa0a",
       "first_five_persistence_verified": true,
       "first_five_zero_write_replay_verified": true,
       "execution_source_revision": "331ea0a3",
-      "production_writes_count_scope": "One-field historical correction PUT attempts, independently observed matching all ten approved after values; nine durable verified and one recovery pending full freshness gate.",
-      "production_put_attempts": 10,
-      "verified_corrections": 9,
-      "recovery_corrections": 1,
+      "production_writes_count_scope": "Verified datetime-only corrections as of current-owner-scan-20261022/progress-0042.json; active two-record continuation results are authoritative for later progress.",
+      "production_put_attempts": 42,
+      "verified_corrections": 42,
+      "recovery_corrections": 0,
       "native_exact_date_readbacks": 10,
-      "remaining_unattempted": 1474,
+      "remaining_unattempted": 1442,
       "execution_checkpoint": "first-call/historical-date-execution-2026-10-22.md",
-      "next_action": "Read-only reconcile offset 9 limit 1 after current scan; never repeat that PUT. Then resume unchanged approved offsets 10 onward with fresh-scan headroom."
+      "next_action": "Continue unattempted approved records in two-record chunks within current scan windows. Initial tenth-record recovery is reconciled with zero provider writes."
     }
   },
   "pending_requirement_amendment": {
