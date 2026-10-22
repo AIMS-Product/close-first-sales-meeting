@@ -1,5 +1,23 @@
 # First-call date pilot — October 21, 2026
 
+## Completed — October 22, 2026
+
+All **1,484 approved Current Owner Since corrections** are complete. Independent
+Close readback at **20:14:40 UTC** matched all 1,484 dates and current owners; all
+1,484 journal outcomes are verified, with **zero unresolved**. The first 130 used
+the original guarded path; the remaining 1,354 used the explicitly authorized
+field-only path. Four original exclusions stayed excluded. No owner, status, tag,
+QA, queue/cursor or immutable-ledger changes were made by this correction batch.
+
+Final private proof: `../evidence/current-owner-scan-20261022/field-only-final-readback/`
+(`summary.json`, `results.csv`, native/journal readbacks and SHA-256 manifest).
+The original approved batch digest remains
+`0d42816b13c2fc48d050b24c3cd7bdc1d71a8a5c9754cdb64df2fc2dfa65aa0a`.
+Ongoing first-call/reschedule worker deployment and QA admission remain incomplete.
+Earlier checkpoint records below are historical and must not be replayed.
+
+## Historical checkpoints / preparation
+
 **October 22 update:** a separately tested local historical correction path is ready
 for review in [the settled-date correction record](settled-date-correction-preview.md).
 It proposes 1,484 date-only updates from the prior 1,488-record list, with no production
