@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Read-only targeted SteelTrap history classification completed for all856 unresolved leads at Delta11739. All predate April17 history and show current closer in every retained owner observation across6898 events; original assignment timestamps are unrecorded. No owner conflicts or transitions, no CRM/proof/ledger writes or release activation.",
+  "execution_checkpoint": "User-approved exact 856 historical additions merged with 3044 screened candidates: 3900 unique proposed initial releases, 1277 exclusions preserved including Tom. Pool membership classification complete; no CRM writes or activation. Milestone 2 production acceptance remains pending.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -276,6 +276,45 @@
       "automatic_admission": false,
       "report": "audit/unresolved-856-history-classification-2026-10-22.md",
       "private_report": "evidence/unresolved-856-history-20261022/report.html"
+    },
+    "approved_initial_release_pool": {
+      "status": "proposed_pool_updated_not_released",
+      "assembled_at": "2026-10-22T22:34:37.832388+00:00",
+      "prior_candidates": 3044,
+      "user_approved_historical_additions": 856,
+      "candidates": 3900,
+      "excluded": 1277,
+      "unclassified_pool_membership": 0,
+      "candidates_by_closer": {
+        "Christian Hartwell": 416,
+        "Eric Piccione": 386,
+        "Joe Vaughan": 745,
+        "Luke Herman": 319,
+        "Oscar Pugh": 534,
+        "Robin Perkins": 589,
+        "Scott Seymour": 384,
+        "Shreya Bechra": 527
+      },
+      "candidate_clock_basis": {
+        "continuous_ownership_no_first_booking": 1310,
+        "first_scheduled_meeting_including_canceled": 1734,
+        "user_approved_historical_owner_observation": 856
+      },
+      "qa_rep": "Osheana Mitchell",
+      "production_writes": 0,
+      "activation": false,
+      "exact_assignment_dates_for_additions": "Unknown; historical observations retained separately; no backfill",
+      "historical_snapshot_counts_preserved": true,
+      "summary": "audit/approved-initial-pool-3900-2026-10-22.md",
+      "private_candidates": "evidence/approved-initial-pool-3900-20261022/candidates.json",
+      "private_preview": "evidence/approved-initial-pool-3900-20261022/preview.html",
+      "remaining": [
+        "Prepare exact per-lead handoff changes: original closer capture, persistent release marker, QA hold and ownership/status mapping.",
+        "Certify shared hold installation and competing assigner protection before changing owners; preserve SMS-rest holds.",
+        "Resolve applicable QA calendar/coverage/source/exception and integration gates for the handoff packet.",
+        "Refresh current owner, upcoming meeting/task and manual exclusion protections immediately before approved execution.",
+        "Obtain approval for the concrete production handoff packet; pool inclusion is not release activation."
+      ]
     }
   },
   "pending_requirement_amendment": {
