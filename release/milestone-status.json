@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Completed requested numbered steps1and2 as read-only: full V2 release-list refresh plus meeting/task/manual-exclusion recheck.5177 leads;3044 screened candidates,1277 excluded,856 missing clock/ownership evidence. Pending466 date writes remain unapplied; no release activation or milestone advancement.",
+  "execution_checkpoint": "Read-only targeted SteelTrap history classification completed for all856 unresolved leads at Delta11739. All predate April17 history and show current closer in every retained owner observation across6898 events; original assignment timestamps are unrecorded. No owner conflicts or transitions, no CRM/proof/ledger writes or release activation.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -257,6 +257,25 @@
       "candidate_date_differences": 474,
       "report": "audit/initial-wave-v2-full-refresh-2026-10-22.md",
       "private_preview": "evidence/initial-wave-v2-full-refresh-20261022/preview.html"
+    },
+    "unresolved_856_history_classification": {
+      "status": "all_856_classified_read_only",
+      "classified": 856,
+      "pinned_delta_version": 11739,
+      "recorded_history_start_pacific": "2026-04-17T12:41:40.430000-07:00",
+      "classification": "pre_existing_owner_at_first_retained_event_exact_assignment_unrecorded",
+      "retained_events_checked": 6898,
+      "owner_conflicts": 0,
+      "recorded_owner_changes": 0,
+      "exact_assignments_recovered": 0,
+      "leads_created_before_history_start": 856,
+      "minimum_owner_observation_age_days": 131.85892223412037,
+      "maximum_owner_observation_age_days": 188.10845763921296,
+      "production_writes": 0,
+      "ledger_mutations": 0,
+      "automatic_admission": false,
+      "report": "audit/unresolved-856-history-classification-2026-10-22.md",
+      "private_report": "evidence/unresolved-856-history-20261022/report.html"
     }
   },
   "pending_requirement_amendment": {
