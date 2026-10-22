@@ -84,7 +84,7 @@ class Journal:
     def states(self):
         states = {}
         for event in self.events:
-            if event.get('leadId') and event['event'] in ('intent', 'verified', 'recovery', 'skipped'):
+            if event.get('leadId') and event['event'] in ('intent', 'verified', 'recovery', 'skipped', 'retryable'):
                 states[event['leadId']] = event['event']
         return states
 
@@ -92,16 +92,26 @@ class Journal:
 class Native:
     def __init__(self):
         self.lock, self.next_at, self.local = threading.Lock(), 0, threading.local()
+        self.cooldown_until = 0
 
     def request(self, method, path, **kwargs):
-        with self.lock:
-            wait = max(0, self.next_at-time.monotonic())
-            self.next_at = max(self.next_at, time.monotonic())+0.12
-        time.sleep(wait)
+        while True:
+            with self.lock:
+                start = max(self.next_at, self.cooldown_until, time.monotonic())
+                wait = max(0, start-time.monotonic())
+                self.next_at = start+0.30
+            time.sleep(wait)
+            with self.lock:
+                if time.monotonic() >= self.cooldown_until: break
         if not hasattr(self.local, 'session'):
             self.local.session = requests.Session()
             self.local.session.auth = (os.environ['CLOSE_API_KEY'], '')
-        return self.local.session.request(method, 'https://api.close.com/api/v1'+path, timeout=30, **kwargs)
+        response = self.local.session.request(method, 'https://api.close.com/api/v1'+path, timeout=30, **kwargs)
+        if response.status_code == 429:
+            try: delay = max(1, float(response.headers.get('retry-after', '60')))
+            except ValueError: delay = 60
+            with self.lock: self.cooldown_until = max(self.cooldown_until, time.monotonic()+delay)
+        return response
 
 
 def write_one(plan, journal, native, fresh_at):
@@ -113,6 +123,8 @@ def write_one(plan, journal, native, fresh_at):
         response = native.request('GET', '/lead/'+lead_id+'/', params={'_fields': ','.join(FIELDS)})
         response.raise_for_status()
         lead = response.json()
+        if (datetime.now(timezone.utc)-datetime.fromisoformat(fresh_at)).total_seconds() > 60:
+            return {'leadId': lead_id, 'outcome': 'refresh_required'}
         if lead.get('id') != lead_id or not matches(lead, plan['before']) or lead.get('custom.'+EXCLUSION) == 'Yes':
             journal.append('skipped', leadId=lead_id, reason='before_value_or_manual_exclusion_changed')
             return {'leadId': lead_id, 'outcome': 'skipped'}
@@ -123,7 +135,8 @@ def write_one(plan, journal, native, fresh_at):
     try:
         response = native.request('PUT', '/lead/'+lead_id+'/', json=plan['after'])
         journal.append('put_response', leadId=lead_id, status=response.status_code,
-            responseSha256=hashlib.sha256(response.content).hexdigest())
+            responseSha256=hashlib.sha256(response.content).hexdigest(),
+            rateLimit=response.headers.get('ratelimit'), retryAfter=response.headers.get('retry-after'))
         if not response.ok:
             journal.append('recovery', leadId=lead_id, reason='non_2xx_put_outcome')
             return {'leadId': lead_id, 'outcome': 'uncertain'}
@@ -211,8 +224,11 @@ def main():
                 tom = exact_leads(reader, ['lead_W1Lz4jzRbJB9VY3Ngclo6xlx5bUVSKH0iDVSPP10Q9F'])
                 save(run/'manual-exclusion-readback.json', tom)
             else:
-                pending = [p for p in plans if p['leadId'] not in prior][:args.limit]
-                if len([e for e in journal.events if e['event']=='intent'])+len(pending)>3900:
+                pending = [p for p in plans if p['leadId'] not in prior or prior[p['leadId']]=='retryable'][:args.limit]
+                # An explicitly rejected 429 is reconciled to retryable only after a
+                # direct GET proves the approved before image. Never repeat an unknown write.
+                intended_ids = {e['leadId'] for e in journal.events if e['event']=='intent'}
+                if len(intended_ids|{p['leadId'] for p in pending})>3900:
                     raise RuntimeError('approved_write_budget_exceeded')
                 for offset in range(0, len(pending), 50):
                     group = pending[offset:offset+50]

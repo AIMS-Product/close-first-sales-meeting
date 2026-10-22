@@ -3,11 +3,11 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import requests
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'audit'))
-from execute_staged_release import Journal, ORG, OWNER, BATCH, DOM, EXCLUSION, write_one, now, load_approved
+from execute_staged_release import Journal, Native, ORG, OWNER, BATCH, DOM, EXCLUSION, write_one, now, load_approved
 
 
 class StagedExecutionTests(unittest.TestCase):
@@ -66,6 +66,18 @@ class StagedExecutionTests(unittest.TestCase):
         native=Mock()
         self.assertEqual(write_one(self.plan,self.journal,native,'2020-01-01T00:00:00+00:00')['outcome'],'refresh_required')
         native.request.assert_not_called()
+
+    def test_rate_limit_waits_before_next_request_and_never_retries_inside_transport(self):
+        clock=[100.0]
+        limited=self.response({},429);limited.headers['retry-after']='2'
+        session=Mock();session.request.side_effect=[limited,self.response({})]
+        native=Native();native.local.session=session
+        with patch('execute_staged_release.time.monotonic',side_effect=lambda:clock[0]), \
+             patch('execute_staged_release.time.sleep',side_effect=lambda duration:clock.__setitem__(0,clock[0]+duration)):
+            self.assertEqual(native.request('PUT','/lead/lead_one/').status_code,429)
+            self.assertEqual(session.request.call_count,1)
+            self.assertEqual(native.request('GET','/lead/lead_one/').status_code,200)
+            self.assertGreaterEqual(clock[0],102.0)
 
 
 if __name__=='__main__':unittest.main()
