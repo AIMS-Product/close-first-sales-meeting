@@ -7,6 +7,7 @@ import { historicalHarness } from './historicalOwnedSinceFixtures.js'
 import { applyOwnedSince, planOwnedSinceUpdates, reconcileOwnedSince } from '../src/release/ownedSinceProjection.js'
 import { PgOwnedSinceJournal, readOwnedSincePins } from '../src/release/ownedSinceJournal.js'
 import { SharedHoldBridge, type SharedHoldConfiguration } from '../src/release/sharedHoldBridge.js'
+import { runHistoricalDateBatch } from '../src/release/historicalOwnedSinceBatch.js'
 
 describe('durable owned-since pins, write intents and shared exclusion', () => {
   let pool: pg.Pool
@@ -49,6 +50,21 @@ describe('durable owned-since pins, write intents and shared exclusion', () => {
     await expect(applyOwnedSince(h.plan,h.activation,h.ports)).rejects.toThrow('shared_control_installed_requires_integration')
     expect((await pool.query('select token from crm_workflow_control.sales_hold')).rows[0].token).toBe('keep-historical-test')
     expect(h.writeDate).not.toHaveBeenCalled()
+  })
+  it('replays and reconciles the actual JSONB plan readback without another PUT',async()=>{
+    const h=historicalHarness();h.ports.journal=new PgOwnedSinceJournal(pool)
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try{
+      await applyOwnedSince(h.plan,h.activation,h.ports)
+      const stored=(await pool.query('select plan from crm_release.owned_since_action')).rows[0].plan
+      expect(JSON.stringify(stored)).not.toBe(JSON.stringify(h.plan))
+      for(const mode of ['replay','reconcile'] as const){
+        const result=await runHistoricalDateBatch(h.batch,h.approval,{ports:h.ports,mode,
+          existingPlan:async()=>stored,record:async()=>{}})
+        expect(result).toEqual([{leadId:h.plan.leadId,state:'verified',writes:0,providerWriteAttempted:false}])
+      }
+      expect(h.writeDate).toHaveBeenCalledOnce()
+    }finally{await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')}
   })
   it('commits the pin and intent before the PUT and independently replays with zero writes', async () => {
     const h = create()

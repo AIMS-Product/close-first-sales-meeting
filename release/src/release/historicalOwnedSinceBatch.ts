@@ -29,6 +29,15 @@ export function assertHistoricalPlanMatches(reviewed: OwnedSincePlan, fresh: Own
   if(keys.some(key=>reviewed[key]!==fresh[key]))throw new Error('historical_correction_changed_since_review')
 }
 
+export function restoreHistoricalPlanOrder(reviewed: OwnedSincePlan, stored: OwnedSincePlan): OwnedSincePlan {
+  const keys=Object.keys(reviewed)
+  if(Object.keys(stored).length!==keys.length || keys.some(key=>!Object.hasOwn(stored,key)))
+    throw new Error('historical_stored_plan_shape_changed')
+  // V1 hashes JSON text in the reviewed schema's property order. JSONB preserves
+  // values but changes that order; restore it before verifying the original hash.
+  return Object.fromEntries(keys.map(key=>[key,stored[key as keyof OwnedSincePlan]])) as unknown as OwnedSincePlan
+}
+
 export function assertHistoricalBatchApproved(batch: HistoricalDateBatch, approval: HistoricalDateApproval): void {
   const {digest,...body}=batch
   if(batch.version!=='settled_historical_date_corrections.v1'||historicalBatchDigest(body)!==digest||
@@ -68,7 +77,8 @@ export async function runHistoricalDateBatch(batch: HistoricalDateBatch, approva
     providerWriteAttempted=false
     let result:HistoricalOutcome
     try{
-      const stored=await input.existingPlan(correction.plan)
+      const persisted=await input.existingPlan(correction.plan)
+      const stored=persisted?restoreHistoricalPlanOrder(correction.plan,persisted):null
       if(!stored&&input.mode!=='apply')throw new Error('historical_prior_intent_required')
       let plan=stored
       if(!plan){

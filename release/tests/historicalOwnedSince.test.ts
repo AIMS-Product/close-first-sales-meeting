@@ -100,6 +100,29 @@ describe('exact reviewed historical batch',()=>{
     expect(result[0]).toMatchObject({state:'verified',writes:0,providerWriteAttempted:false})
     expect(h.writeDate).toHaveBeenCalledOnce()
   })
+  it.each(['replay','reconcile'] as const)('restores JSONB property order for zero-write %s without changing stored values',async mode=>{
+    const h=historicalHarness(),run=input(h)
+    await runHistoricalDateBatch(h.batch,h.approval,run)
+    const begun=vi.mocked(h.journal.begin).mock.calls[0][0]
+    const reordered=Object.fromEntries(Object.entries(begun).sort(([a],[b])=>a.localeCompare(b))) as unknown as OwnedSincePlan
+    expect(JSON.stringify(reordered)).not.toBe(JSON.stringify(begun))
+    run.existingPlan.mockResolvedValue(reordered)
+    expect((await runHistoricalDateBatch(h.batch,h.approval,{...run,mode}))[0])
+      .toMatchObject({state:'verified',writes:0,providerWriteAttempted:false})
+    expect(h.writeDate).toHaveBeenCalledOnce()
+  })
+  it.each(['missing','extra','tampered'] as const)('rejects %s stored plans without a provider write',async kind=>{
+    const h=historicalHarness(),run=input(h)
+    await runHistoricalDateBatch(h.batch,h.approval,run)
+    const stored=structuredClone(vi.mocked(h.journal.begin).mock.calls[0][0])
+    if(kind==='missing')delete (stored as Partial<OwnedSincePlan>).capturedAt
+    if(kind==='extra')Object.assign(stored,{unexpected:true})
+    if(kind==='tampered')stored.capturedAt='2026-10-21T20:00:00Z'
+    run.existingPlan.mockResolvedValue(stored)
+    expect((await runHistoricalDateBatch(h.batch,h.approval,{...run,mode:'replay'}))[0])
+      .toMatchObject({state:'stopped',writes:0,providerWriteAttempted:false})
+    expect(h.writeDate).toHaveBeenCalledOnce()
+  })
   it.each(['disabled','digest','budget','reference','tamper'] as const)('rejects %s before source reads',async kind=>{
     const h=historicalHarness(),run=input(h)
     if(kind==='disabled')h.approval.enabled=false
