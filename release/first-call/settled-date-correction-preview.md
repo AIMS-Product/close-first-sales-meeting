@@ -2,7 +2,7 @@
 
 The user asked whether known dates can be corrected before Railway is ready.
 A one-time direct Close correction is implemented separately from deployment of
-ongoing first-call/reschedule maintenance. No production changes were made here.
+ongoing first-call/reschedule maintenance. Execution follows the exact approved batch.
 
 ## Current status — October 22
 
@@ -12,7 +12,27 @@ packet contains **1,484 exact corrections**, with **four excluded** from the ori
 Five independent exact-lead native comparisons matched the proposed fields and first
 appointments. The full release suite passed **280 tests**, including actual local
 PostgreSQL intent/lock/readback/replay checks. Package and preview TypeScript checks,
-build and Python compilation passed. Production date actions and pins both remain zero.
+build and Python compilation passed. The user subsequently approved this exact batch.
+
+Execution checkpoint: the first **five** corrections are verified, independently read
+back after a subsequent owner scan, and replayed with **zero additional Close writes**.
+Continuation stopped after ten total PUT attempts: **nine fully verified**, and **one
+in recovery** because the post-write ownership scan age crossed 120 seconds. Independent
+native readback matches all ten exact approved dates and confirms other captured fields
+and genuine ownership evidence unchanged. The remaining **1,474 are unattempted**.
+The recovery must be reconciled read-only after a current scan; never repeat its PUT.
+See [execution checkpoint](historical-date-execution-2026-10-22.md). The approval reference and
+per-chunk results are retained privately beside the review packet; the disabled example
+is preserved. Approval does not cover owner/status/tag changes or QA admission.
+
+The original ownership worker had crashed on Close HTTP 429 responses. Its existing
+deployment was restarted without rebuilding or changing settings. Two date preflights
+stopped before intent/PUT while worker proof or scan freshness was unavailable; the
+same first five succeeded after the scan caught up. A live replay then exposed JSONB
+property reordering in stored-plan readback. Commit `331ea0a3` restores the reviewed
+schema order before verifying the unchanged V1 hash, rejecting extra/missing fields
+and altered values. All **286** tests pass, including actual PostgreSQL JSONB replay
+and reconciliation. The repeated live first-five replay verifies all five with zero PUTs.
 
 Private current review: `../evidence/historical-date-review-20261022/preview.html`.
 Its `batch.json` and `corrections.csv` hold the exact values; `approval.example.json`
@@ -62,7 +82,7 @@ Private exact values and source hashes are Git-ignored under
 - `owner-policy-source-proof.json`: exact unchanged classifier comparison and limits.
 - `manifest.json`: source and proposal hashes.
 
-## Implemented execution path; approval remains off
+## Implemented execution path; exact historical batch approved
 
 The date coordinator now supports an explicit `settled_historical` mode. Its original
 delegated-worker mode keeps its existing gates. Historical mode pins the actual running
@@ -70,8 +90,9 @@ worker deployment, image, command, tenant/field configuration, activation date a
 owner-change classifier. It supplies no delegated lead/closer receipt. The read-only
 native worker proof was reverified against Railway; no deployment or settings changed.
 
-Obtain approval of the exact refreshed correction batch. The earlier approval covered
-only the three-lead date pilot.
+The user approved the refreshed 1,484-record batch in this chat on October 22.
+Its digest is `0d42816b13c2fc48d050b24c3cd7bdc1d71a8a5c9754cdb64df2fc2dfa65aa0a`.
+The earlier three-lead approval and four newly excluded records do not expand that scope.
 Revalidate each proposed lead's before value, genuine owner/event, appointment, queue
 and holds immediately before a write. Commit durable intent, issue at most one
 one-field PUT, independently verify, and stop uncertain outcomes without retrying.
@@ -94,9 +115,11 @@ reassignment override, protected/won record or changed before value blocks the c
 Manual Close edits are outside advisory locks; native before/after checks detect a
 change and retain recovery rather than attempt rollback.
 
-The full approval file is not present and the executor has not been invoked. The
-exact approval example remains `enabled: false`. There were no owner/status/tag/QA,
-schema/configuration, mutable-control or immutable-ledger production writes in this slice.
+The enabled `approval.approved.json` records the direct user authorization. The approval
+example remains `enabled: false`. Date intents and first-call pins are mutable control
+records, separate from genuine ownership evidence and the immutable ledger. The execution
+does not change owner/status/tag/QA fields, worker settings or schema, and never mutates
+or backfills ledger records.
 
 Example after explicit approval, using the existing credentials and Python runtime:
 
@@ -107,9 +130,12 @@ node --import tsx src/release/runHistoricalDateCorrections.ts \
   --mode apply --offset 0 --limit 5 --output evidence/historical-date-first-five
 ```
 
-Review first-five readback, zero-write replay and persistence through an owner scan
-before processing further approved chunks. A failure stops continuation; no later lead
-is silently tried after an uncertain operation.
+The first-five readback, zero-write replay and persistence checks passed before the
+second chunk began. Its final record stopped continuation; no later lead was tried.
+When the scan is current, use `--mode reconcile --offset 9 --limit 1` with a fresh
+output directory. Confirm zero PUTs and a verified durable state before resuming at
+offset 10. Prefer smaller chunks with sufficient fresh-scan headroom; retain the
+120-second runtime guard and all original batch values and protections.
 
 Railway rollout remains necessary for the planned ongoing maintenance, followed by
 the rest of milestone 2 QA admission work. This proposal advances no later milestone.
