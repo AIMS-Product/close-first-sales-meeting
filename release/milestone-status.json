@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "User amended clock to first meeting including canceled bookings. V2 local planner built; exact471-case native/Lakebase read-only reassessment resolves466 meetings and5 no-meeting ownership fallbacks. New466 date proposals remain unapproved/unapplied. Prior1680 verified corrections preserved; no release activation or milestone advancement.",
+  "execution_checkpoint": "Completed requested numbered steps1and2 as read-only: full V2 release-list refresh plus meeting/task/manual-exclusion recheck.5177 leads;3044 screened candidates,1277 excluded,856 missing clock/ownership evidence. Pending466 date writes remain unapplied; no release activation or milestone advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -226,6 +226,37 @@
       "release_activation": false,
       "private_preview": "evidence/first-meeting-clock-v2-20261022/preview.html",
       "existing_durable_pins_preserved": true
+    },
+    "initial_wave_v2_full_refresh": {
+      "requested_steps": [
+        1,
+        2
+      ],
+      "interpretation": "Numbered steps: full release-list refresh and current meeting/task/manual-exclusion recheck. No additional date or release writes authorized by this request.",
+      "as_of": "2026-10-22T22:01:39.598865+00:00",
+      "current_closer_leads": 5177,
+      "candidates": 3044,
+      "excluded": 1277,
+      "unresolved": 856,
+      "candidate_first_meeting_basis": 1734,
+      "candidate_ownership_fallback": 1310,
+      "candidate_age_buckets": {
+        "180+": 27,
+        "30-59": 1056,
+        "60-89": 483,
+        "90-179": 1478
+      },
+      "manual_exclusion": "Tom Schoener under Scott Seymour remains Yes; only manual exclusion in current closer cohort",
+      "future_meeting_protected": 81,
+      "future_task_protected": 197,
+      "under_30": 1194,
+      "production_writes": 0,
+      "qa_activation": false,
+      "pending_466_date_packet_applied": false,
+      "full_cohort_date_differences": 742,
+      "candidate_date_differences": 474,
+      "report": "audit/initial-wave-v2-full-refresh-2026-10-22.md",
+      "private_preview": "evidence/initial-wave-v2-full-refresh-20261022/preview.html"
     }
   },
   "pending_requirement_amendment": {
