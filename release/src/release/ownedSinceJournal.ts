@@ -60,7 +60,7 @@ export class PgOwnedSinceJournal implements DateJournal {
       where company_id=$1 and organization_id=$2 and plan_digest=$3`, [plan.companyId, plan.organizationId, plan.digest])
     return (result.rows[0]?.state ?? null) as 'intent' | 'verified' | 'recovery' | null
   }
-  async begin(plan: OwnedSincePlan, activation: DateActivation) {
+  async begin(plan: OwnedSincePlan, activation: Pick<DateActivation,'maximumWrites'|'approvalReference'>) {
     const client = this.client()
     await this.verifySharedControl(client,plan,this.context.getStore()!.sharedControlMode)
     await client.query('begin')

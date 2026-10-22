@@ -27,7 +27,7 @@ export interface DateJournal {
   withFence<T>(plan: OwnedSincePlan, run: () => Promise<T>, sharedControlMode?: DateSharedControlMode): Promise<T>
   pin(plan: OwnedSincePlan): Promise<FirstCallInput['pinned']>
   find(plan: OwnedSincePlan): Promise<'intent' | 'verified' | 'recovery' | null>
-  begin(plan: OwnedSincePlan, activation: DateActivation): Promise<void>
+  begin(plan: OwnedSincePlan, activation: Pick<DateActivation,'maximumWrites'|'approvalReference'>): Promise<void>
   verified(plan: OwnedSincePlan): Promise<void>
   recovery(plan: OwnedSincePlan, reason: string): Promise<void>
 }

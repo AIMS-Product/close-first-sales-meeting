@@ -2,6 +2,13 @@
 
 Status: **approved batch continuing; initial recovery resolved; batch incomplete**.
 
+**Latest policy:** the user subsequently requested a simple one-field operation.
+The [date-only policy](date-only-correction-policy-2026-10-22.md) supersedes the
+worker-scan/release checks below for this one-time batch. The first 130 used the
+earlier path; the next five passed the simplified path, bringing the checkpoint to
+135 verified. The remaining 1,349 continue with current owner/value checks and direct
+readback. The approved dates are unchanged.
+
 The October 22 18:57:48 UTC read-only checkpoint verified **42 corrections**, **zero
 recovery states**, and **1,442 remaining**. Active two-record continuation results under
 `release/evidence/current-owner-scan-20261022/` are authoritative for subsequent progress.
