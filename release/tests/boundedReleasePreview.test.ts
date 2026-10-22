@@ -49,6 +49,14 @@ describe('bounded milestone 1 evidence renderer', () => {
       starts_at: '2026-10-22T15:00:00Z', status: 'upcoming' })
     expect(compareBoundedEvidence(raw).rows[0].result.blockedReasons).toEqual(['future_or_in_progress_meeting', 'won_deal'])
   })
+  it('holds a lone foreign-owned active deal as missing-target evidence without claiming a known other deal',()=>{
+    const raw=evidence();raw.rows[0].deals[0].user_id='user_other'
+    const result=compareBoundedEvidence(raw).rows[0]
+    expect(result.result.targetDealId).toBeNull()
+    expect(result.result.unknownReasons).toContain('missing_target_deal')
+    expect(result.result.blockedReasons).not.toContain('other_active_deal')
+    expect(result.directSourceChecks.otherActiveDeal).toBe(false)
+  })
   it.each(['dealsComplete', 'meetingsComplete'] as const)('rejects missing completeness %s', key => {
     const raw = evidence(); delete raw.rows[0][key]
     expect(() => compareBoundedEvidence(raw)).toThrow('complete_lead_scope_required')

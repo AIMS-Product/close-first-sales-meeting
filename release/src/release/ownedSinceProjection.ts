@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { utcTimestamp } from '../ownership/ownerSincePolicy.js'
 import { buildFirstCallPreview, type FirstCallEvidence } from './firstCallPreview.js'
 import type { FirstCallInput, FirstCallClock } from './firstCallClock.js'
+import { historicalDateGates, assertHistoricalDateSource, type HistoricalWorkerProof } from './historicalOwnedSincePolicy.js'
 
 export type FirstCallPins = Record<string, FirstCallInput['pinned']>
 export type DateSharedControlMode = 'required' | 'absent_date_pilot'
@@ -17,7 +18,8 @@ export interface DateActivation {
   approvedPlanDigests: string[]; leadIds: string[]; maximumWrites: number
   maximumPlanAgeMs: number; maximumSourceAgeMs: number; maximumOwnershipScanAgeMs: number
   approvalReference: string | null
-  ownershipWorker: { revision: string | null; coordinationReceipt: string | null; delegatedLeadIds: string[]; delegatedCloserIds: string[] }
+  ownershipWorker: { revision: string | null; coordinationReceipt: string | null; delegatedLeadIds: string[]; delegatedCloserIds: string[]
+    mode?: 'deployed_delegation' | 'settled_historical'; historicalProof?: HistoricalWorkerProof }
   sharedAssignmentFenceReceipt: string | null
   sharedControlMode?: DateSharedControlMode
 }
@@ -82,10 +84,12 @@ export function dateActivationGates(plan: OwnedSincePlan, activation: DateActiva
       new Set(activation.leadIds).size !== activation.leadIds.length) gates.push('date_pilot_scope_invalid')
   if (!Number.isInteger(activation.maximumWrites) || activation.maximumWrites < 1 || activation.maximumWrites > 5)
     gates.push('date_write_budget_invalid')
-  if (!activation.ownershipWorker.revision || !activation.ownershipWorker.coordinationReceipt ||
-      !activation.leadIds.every(id => activation.ownershipWorker.delegatedLeadIds.includes(id)) ||
-      !activation.ownershipWorker.delegatedCloserIds.includes(plan.ownerId))
-    gates.push('assignment_date_writer_not_delegated')
+  const workerMode=activation.ownershipWorker.mode??'deployed_delegation'
+  if (workerMode==='settled_historical') gates.push(...historicalDateGates(plan,activation))
+  else if (workerMode!=='deployed_delegation') gates.push('date_worker_coordination_mode_invalid')
+  else if (!activation.ownershipWorker.revision || !activation.ownershipWorker.coordinationReceipt ||
+    !activation.leadIds.every(id => activation.ownershipWorker.delegatedLeadIds.includes(id)) ||
+    !activation.ownershipWorker.delegatedCloserIds.includes(plan.ownerId)) gates.push('assignment_date_writer_not_delegated')
   const age = Date.parse(at) - Date.parse(plan.capturedAt)
   if (!Number.isSafeInteger(activation.maximumPlanAgeMs) || activation.maximumPlanAgeMs < 1 ||
       !Number.isFinite(age) || age < 0 || age > activation.maximumPlanAgeMs) gates.push('date_plan_stale')
@@ -113,6 +117,7 @@ function assertFresh(plan: OwnedSincePlan, raw: FirstCallEvidence, expected: str
   if (!definition || definition.id !== plan.fieldId || definition.organization_id !== plan.organizationId ||
       definition.name !== 'Current Owner Since' || definition.type !== 'datetime' || definition.accepts_multiple_values === true)
     throw new Error('date_projection_field_contract_unverified')
+  if (activation.ownershipWorker.mode==='settled_historical') assertHistoricalDateSource(plan,raw,activation,at)
 }
 
 async function assertPin(journal: DateJournal, plan: OwnedSincePlan) {

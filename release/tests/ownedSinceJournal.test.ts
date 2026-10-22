@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import pg from 'pg'
 import { localPool, sharedFixture, resetHolds, pgPlan } from './qaPgFixture.js'
 import { activation, harness, at } from './ownedSinceFixtures.js'
+import { historicalHarness } from './historicalOwnedSinceFixtures.js'
 import { applyOwnedSince, planOwnedSinceUpdates, reconcileOwnedSince } from '../src/release/ownedSinceProjection.js'
 import { PgOwnedSinceJournal, readOwnedSincePins } from '../src/release/ownedSinceJournal.js'
 import { SharedHoldBridge, type SharedHoldConfiguration } from '../src/release/sharedHoldBridge.js'
@@ -29,6 +30,26 @@ describe('durable owned-since pins, write intents and shared exclusion', () => {
     h.ports.journal = new PgOwnedSinceJournal(pool)
     return h
   }
+  it('journals historical correction through existing tables without changing genuine ownership evidence',async()=>{
+    const h=historicalHarness();h.ports.journal=new PgOwnedSinceJournal(pool)
+    const before=await pool.query('select * from app.close_owner_since_current order by company_id,lead_id')
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try{
+      expect(await applyOwnedSince(h.plan,h.activation,h.ports)).toEqual({state:'verified',writes:1})
+      expect(await applyOwnedSince(h.plan,h.activation,h.ports)).toEqual({state:'verified',writes:0})
+      expect((await pool.query('select state from crm_release.owned_since_action')).rows[0].state).toBe('verified')
+      expect((await pool.query('select * from app.close_owner_since_current order by company_id,lead_id')).rows).toEqual(before.rows)
+      expect(h.writeDate).toHaveBeenCalledOnce()
+    }finally{await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')}
+  })
+  it('does not let historical mode bypass an installed shared store or expired SMS hold',async()=>{
+    const h=historicalHarness();h.ports.journal=new PgOwnedSinceJournal(pool)
+    await pool.query(`insert into crm_workflow_control.sales_hold values
+      ($1,'sms_rest','keep-historical-test','2026-01-01','2026-01-02','{}')`,[h.plan.leadId])
+    await expect(applyOwnedSince(h.plan,h.activation,h.ports)).rejects.toThrow('shared_control_installed_requires_integration')
+    expect((await pool.query('select token from crm_workflow_control.sales_hold')).rows[0].token).toBe('keep-historical-test')
+    expect(h.writeDate).not.toHaveBeenCalled()
+  })
   it('commits the pin and intent before the PUT and independently replays with zero writes', async () => {
     const h = create()
     const original = h.writeDate.getMockImplementation()!

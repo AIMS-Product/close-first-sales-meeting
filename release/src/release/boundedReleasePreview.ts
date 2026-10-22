@@ -36,7 +36,8 @@ function validate(raw: BoundedEvidence): void {
       raw.rows.length < 1 || raw.rows.length > 5 || new Set(raw.rows.map(row => row.lead.id)).size !== raw.rows.length ||
       raw.closeMutationRequests !== 0 || raw.databaseDataWrites !== 0 || raw.historyRequests !== 0 ||
       raw.databaseIdentity?.read_only !== 'on' || raw.databaseIdentity?.isolation !== 'repeatable read' ||
-      !Array.isArray(raw.httpTrace) || raw.httpTrace.some(request => request.method !== 'GET' ||
+      !Array.isArray(raw.httpTrace) || raw.httpTrace.some(request =>
+        !(request.method==='GET'||(request.method==='POST'&&request.path==='/data/search/')) ||
         request.http_status !== 200 || request.path.startsWith('/event/')) ||
       !Array.isArray(raw.closerIds) || !raw.closerIds.length || raw.closerIds.some(id => !/^user_\w+$/.test(id)) ||
       new Set(raw.closerIds).size !== raw.closerIds.length)
@@ -104,8 +105,12 @@ export function compareBoundedEvidence(raw: BoundedEvidence) {
           (start >= now || (start < now && end !== null && end > now))
       }),
       wonDeal: row.deals.some(deal => deal.status_id === LEGACY_WON || definitions.get(deal.status_id) === 'won'),
-      otherActiveDeal: row.deals.filter(deal => definitions.get(deal.status_id) === 'active' && deal.status_id !== LEGACY_WON)
-        .some(deal => deal.id !== result.targetDealId),
+      otherActiveDeal: (()=>{
+        const active=row.deals.filter(deal=>definitions.get(deal.status_id)==='active'&&deal.status_id!==LEGACY_WON)
+        // A lone foreign-owned deal has no verified release target. The policy
+        // holds it as missing-target evidence; two active deals guarantee "other".
+        return active.length>1 || (result.targetDealId!==null && active.some(deal=>deal.id!==result.targetDealId))
+      })(),
     }
     const comparisons = {
       age: checks.ageDays === result.ageDays,

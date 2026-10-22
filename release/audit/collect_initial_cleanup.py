@@ -23,7 +23,7 @@ def ownership(output, suffix, ids):
         conn.execute('set transaction isolation level repeatable read read only')
         conn.execute("select set_config('app.company_id',%s,true),set_config('app.close_organization_id',%s,true)", (COMPANY, ORG))
         identity = conn.execute("""select current_database() database,current_user runtime_role,
-            current_setting('transaction_read_only') read_only,transaction_timestamp() captured_at,
+            current_setting('transaction_read_only') read_only,current_setting('transaction_isolation') isolation,transaction_timestamp() captured_at,
             txid_current_snapshot() source_snapshot""").fetchone()
         if identity['read_only'] != 'on': raise RuntimeError('read_only_required')
         proofs = conn.execute("""select lead_id,owner_id,event_id,since_at,verified_at,updated_at

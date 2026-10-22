@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-10-21",
+  "updated_on": "2026-10-22",
   "execution_order": "strictly_sequential",
   "authority": "User instruction: do not advance to a new milestone until the previous milestone is complete.",
   "active_milestone": 2,
@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Initial-cleanup read-only preview complete under confirmed first-call-else-verified-continuous-ownership rule. Current closer cohort 5,155: 2,221 screened candidates (1,008 first-call; 1,213 no-booking ownership fallback), 1,673 blocked and 1,261 evidence holds. Future tasks protect 183 closer leads; 382 screened candidates need Entry Source review. Five exact example handoffs to Osheana are proposed, not approved or executable. No production or immutable-ledger changes by this preview. Finish date pilot and milestone 2 integration/activation acceptance before milestone 3.",
+  "execution_checkpoint": "Local historical Owned Since correction path implemented and tested; refreshed only prior 1,488 IDs to 1,484 exact supported corrections and four exclusions, with no scope expansion. Actual running ownership worker/image/config verified read-only, 280 release tests pass, five independent exact-lead comparisons match. Execution is limited to five reviewed leads per invocation, durable intent/readback/replay retained. Approval is disabled; no production data/config/schema/ledger changes. Ongoing date maintenance and milestone 2 QA admission remain incomplete; no milestone 3 advancement.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -139,6 +139,24 @@
       "release_approval": false,
       "production_admission_adapter_updated": false,
       "ongoing_first_call_clock_changed": false
+    },
+    "local_historical_date_corrections": {
+      "updated_on": "2026-10-22",
+      "implementation": "first-call/settled-date-correction-preview.md",
+      "private_report": "evidence/historical-date-review-20261022/preview.html",
+      "prior_scope": 1488,
+      "proposed_corrections": 1484,
+      "excluded": 4,
+      "scope_expanded": false,
+      "tests_passed": 280,
+      "native_exact_lead_matches": 5,
+      "maximum_records_per_chunk": 5,
+      "production_writes": 0,
+      "approval_enabled": false,
+      "executor_invoked": false,
+      "date_clears": 0,
+      "qa_admissions": 0,
+      "ongoing_worker_rollout_completed": false
     }
   },
   "pending_requirement_amendment": {

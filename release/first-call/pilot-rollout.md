@@ -1,5 +1,13 @@
 # First-call date pilot — October 21, 2026
 
+**October 22 update:** a separately tested local historical correction path is ready
+for review in [the settled-date correction record](settled-date-correction-preview.md).
+It proposes 1,484 date-only updates from the prior 1,488-record list, with no production
+writes and approval disabled. The original three-lead packet below is historical;
+current ownership evidence for one of its leads no longer supports that old plan.
+Do not replay the old packet or infer expanded approval. Ongoing worker deployment
+and QA admission remain separate, incomplete steps.
+
 ## Current status
 
 **Authorized and prepared; blocked by Railway's deployment pause. No Close lead

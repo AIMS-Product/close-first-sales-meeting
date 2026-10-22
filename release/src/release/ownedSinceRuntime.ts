@@ -8,6 +8,7 @@ import { utcTimestamp } from '../ownership/ownerSincePolicy.js'
 import type { FirstCallEvidence } from './firstCallPreview.js'
 import { PgOwnedSinceJournal } from './ownedSinceJournal.js'
 import type { DateProjectionPorts, OwnedSincePlan } from './ownedSinceProjection.js'
+import type { HistoricalWorkerProof } from './historicalOwnedSincePolicy.js'
 
 export const OWNED_SINCE_FIELD = 'cf_2tuoNM0K9ND9na49hMsj02KI7732MuKSiFX2thJuIgU'
 export const OWNED_SINCE_ORG = 'orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC'
@@ -28,6 +29,25 @@ export function createOwnedSinceDateWriter(apiKey: string, request: typeof fetch
     if (!response.ok) throw new Error('close_date_write_outcome_unverified')
     await response.arrayBuffer()
   }
+}
+
+/** Native proof is read-only and cached for at most 30 seconds; no Railway mutation. */
+export function createHistoricalOwnedSinceRuntime(input: Parameters<typeof createOwnedSinceRuntime>[0]): DateProjectionPorts {
+  const ports=createOwnedSinceRuntime(input)
+  let proof: HistoricalWorkerProof|undefined
+  const nativeRead=ports.readFresh
+  ports.readFresh=async plan=>{
+    const raw=await nativeRead(plan)
+    if(!proof || Date.now()-Date.parse(proof.capturedAt)>30_000){
+      try{
+        const result=await run(input.python,[fileURLToPath(new URL('../../first-call/read_historical_worker.py',import.meta.url))],
+          {timeout:60_000,maxBuffer:16*1024,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}})
+        proof=JSON.parse(result.stdout) as HistoricalWorkerProof
+      }catch{throw new Error('historical_worker_proof_unavailable')}
+    }
+    return {...raw,historicalWorkerProof:proof}
+  }
+  return ports
 }
 
 /** Exact-lead native reads using the existing Python runtime, credentials and bounded collector. */
