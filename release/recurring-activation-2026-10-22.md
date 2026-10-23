@@ -1,5 +1,13 @@
 # Recurring first-meeting / Dom release pilot — production rollout
 
+## October 23 follow-up
+
+The natural timer gate is now verified: 34 retained scheduled completions, zero
+writes or runtime errors. Current native preview still proposes zero changes.
+See [the follow-up record](recurring-followup-2026-10-23.md); the real-release and
+broader-rollout gates below remain open. The following activation evidence is
+retained at its original cutoff.
+
 ## Current scope
 
 Direct user authorization: **“Ok do 1-3”**, after the staged date maintenance,

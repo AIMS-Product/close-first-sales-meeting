@@ -1,0 +1,70 @@
+{
+  "verified_on": "2026-10-23",
+  "status": "natural_timer_verified_actual_release_pending",
+  "sampled_log_window": {
+    "completion_count": 34,
+    "lead_evaluations": 170,
+    "first_completion": "2026-10-23T06:26:03.101Z",
+    "last_completion": "2026-10-23T14:39:23.331Z",
+    "stop_events": 0,
+    "date_writes": 0,
+    "release_writes": 0,
+    "runtime_errors": 0,
+    "stale_scan_holds": 0,
+    "full_overnight_count_claimed": false
+  },
+  "current_observe": {
+    "leads": 5,
+    "date_changes_proposed": 0,
+    "releases_proposed": 0,
+    "runtime_errors": 0,
+    "oldest_unprotected_release_at": "2026-10-24T19:00:00Z",
+    "clock_version": "first_scheduled_closer_meeting.v2"
+  },
+  "operational_read": {
+    "read_only": "on",
+    "ownership_scan": [
+      {
+        "scanned_through": "2026-10-23 14:42:55.969000+00:00",
+        "age": "0:00:51.968258"
+      }
+    ],
+    "unfinished_queue": 7,
+    "verified_date_rows_in_pilot_lead_scope": 3,
+    "date_rows_predating_pilot": 2,
+    "unresolved_date_rows": 0,
+    "staging_rows": 0
+  },
+  "configuration": {
+    "pilot_artifact": "9eae4cae-a82e-4fd2-a875-f5ec320cf010",
+    "worker_deployment": "2bd1bb90-5f0e-4355-b368-81b46abcda45",
+    "pilot_cron": "7,22,37,52 * * * *",
+    "restart_policy": "NEVER",
+    "hot_cron": "17 * * * *",
+    "configuration_digest": "cdd79636c00d2c45a56285e43e19cef6866d016315743618f0e57a1797fb25a4",
+    "policy_digest": "80912248a1c612f0a45b80c4aedf0c046276c007c281e78235dcd5db59bf8984"
+  },
+  "this_followup": {
+    "close_writes": 0,
+    "sql_writes": 0,
+    "ledger_mutations": 0,
+    "deployment_changes": 0,
+    "schedule_changes": 0,
+    "scope_expansion": 0,
+    "tests_run": false,
+    "reason_no_test_run": "Operational read-only verification; no implementation changes."
+  },
+  "remaining": [
+    "Genuine due release with native owner/tag/journal readback and zero-write replay before broader rollout",
+    "Reviewed broader scope/date-maintainer coverage before closer-wide delegation",
+    "Trusted manual-Lost event adapter before early releases",
+    "Full QA calendar/coverage/shared admission/source/integration acceptance"
+  ],
+  "evidence": "evidence/recurring-followup-20261023/",
+  "evidence_sha256": {
+    "pilot-events.json": "1060371b27988baa284e15b0536ca8b8fb1e5a0886f969602285acfdfb3e13bd",
+    "operational-journal-read.json": "4b2d3f24f68a2faa62dd6b830fc496edffec373b7ce48606c9cc3361fbef5861",
+    "native-service-settings.json": "ff72c15f4dab0967169145ad3484aab5eb7eafa25c11956be1700619ac936705",
+    "current-observe/result.json": "22e976fd587e6866a2177ef7ac108378ae433b9e539df598ada8b2108ee85815"
+  }
+}

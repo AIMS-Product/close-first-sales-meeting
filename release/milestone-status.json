@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-10-22",
+  "updated_on": "2026-10-23",
   "execution_order": "strictly_sequential",
   "authority": "User instruction: do not advance to a new milestone until the previous milestone is complete.",
   "active_milestone": 2,
@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Initial3900 cleanup complete. Bounded five-lead recurring pilot deployed/scheduled with paired worker and installed RLS journal; one date correction verified, recovery settled without repeated PUT, local/cloud replay zero-write. Actual new release and broader rollout remain pending; full QA/milestone3 off.",
+  "execution_checkpoint": "Five-lead recurring pilot natural timer verified: 34 retained automatic completions/170 lead evaluations, zero writes/errors/stale-scan holds. Current five-lead observe proposes zero changes. Ownership scan fresh; unfinished queue7. Genuine due release and broader rollout remain pending; earliest unprotected clock due Oct24 noon Pacific.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -376,7 +376,6 @@
       "preview": "evidence/recurring-first-meeting-20261022-current-review/preview.html",
       "remaining": [
         "Genuinely new due release with fresh protections, independent owner/tag/journal readback and zero-write replay before broader rollout",
-        "First natural timer execution readback; forced execution of scheduled artifact passed",
         "Evaluate ordinary ownership-scan freshness while the existing worker drains its queue; do not advance cursors manually",
         "Separate scope/budgets and complete date maintenance coverage before closer-wide delegation",
         "Trusted manual-Lost source adapter before early day30 releases",
@@ -393,9 +392,14 @@
       "unresolved_date_actions": 0,
       "actual_new_recurring_releases_verified": 0,
       "broader_rollout": false,
-      "natural_timer_run_observed": false,
+      "natural_timer_run_observed": true,
       "forced_scheduled_artifact_execution_verified": true,
-      "earliest_potential_release": "2026-10-24T19:00:00Z"
+      "earliest_potential_release": "2026-10-24T19:00:00Z",
+      "natural_timer_validation": "recurring-followup-validation-2026-10-23.json",
+      "natural_timer_completed_runs_in_retained_window": 34,
+      "latest_followup_report": "recurring-followup-2026-10-23.md",
+      "latest_observe_date_changes": 0,
+      "latest_observe_release_proposals": 0
     },
     "production_date_writer_scope": "Five reviewed lead/ownership stints only; not all eight closers or backlog."
   },
