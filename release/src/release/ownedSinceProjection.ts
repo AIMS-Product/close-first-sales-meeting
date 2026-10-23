@@ -41,6 +41,15 @@ const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(va
 const pinsFor = (plan: OwnedSincePlan): FirstCallPins => ({ [plan.leadId]: plan.firstCallActivityId ?
   { ownershipEventId: plan.ownerEventId, activityId: plan.firstCallActivityId } : undefined })
 const instant = (value: string | null) => value === null ? null : utcTimestamp(value)
+// Preserve the original receipt byte order when PostgreSQL JSONB returns reordered keys.
+const DATE_PLAN_CONTENT_KEYS = ['companyId','organizationId','pilotId','leadId','ownerId','ownerEventId','assignedAt',
+  'fieldId','before','after','firstCallActivityId','clockState','clockVersion','guardDigest','capturedAt'] as const
+function storedDatePlanDigest(content: Omit<OwnedSincePlan,'digest'>) {
+  if (Object.keys(content).length !== DATE_PLAN_CONTENT_KEYS.length ||
+      DATE_PLAN_CONTENT_KEYS.some(key => !Object.hasOwn(content,key))) return null
+  return digest(Object.fromEntries(DATE_PLAN_CONTENT_KEYS.map(key => [key,content[key]])))
+}
+
 
 function guardDigest(raw: FirstCallEvidence, row: ReturnType<typeof buildFirstCallPreview>['rows'][number]) {
   const source = raw.rows.find(source => source.lead.id === row.leadId)!
@@ -74,7 +83,7 @@ export function planOwnedSinceUpdates(raw: FirstCallEvidence, options: { pilotId
 export function dateActivationGates(plan: OwnedSincePlan, activation: DateActivation, at: string): string[] {
   const gates: string[] = []
   const { digest: supplied, ...content } = plan
-  if (digest(content) !== supplied || !activation.approvedPlanDigests.includes(supplied)) gates.push('date_plan_not_approved')
+  if (storedDatePlanDigest(content) !== supplied || !activation.approvedPlanDigests.includes(supplied)) gates.push('date_plan_not_approved')
   if (!activation.approvalReference || !activation.sharedAssignmentFenceReceipt) gates.push('date_cutover_not_approved')
   if (activation.sharedControlMode !== undefined && !['required','absent_date_pilot'].includes(activation.sharedControlMode))
     gates.push('date_shared_control_mode_invalid')

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mkdtemp, writeFile, rm, access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { runRecurringPilot, recurringConfigurationDigest, type RecurringPilotConfiguration } from '../src/release/runRecurringPilot.js'
+import { runRecurringPilot, assertSettledPilotDateJournal, recurringConfigurationDigest, type RecurringPilotConfiguration } from '../src/release/runRecurringPilot.js'
 import { releaseDigest, RELEASE_STAGING_OWNER } from '../src/release/stagedRelease.js'
 import { activation, harness } from './ownedSinceFixtures.js'
 
@@ -34,5 +34,18 @@ describe('recurring pilot command approval boundary', () => {
       await expect(runRecurringPilot(['--config',path,'--output',output,'--mode','apply'])).rejects.toThrow()
       await expect(access(output)).rejects.toThrow();expect(network).not.toHaveBeenCalled()
     }finally{network.mockRestore();await rm(root,{recursive:true})}
+  })
+})
+
+describe('date recovery blocks later recurring actions',()=>{
+  const scope={companyId:'company',organizationId:'orga_one',leadId:'lead_one'}
+  it.each(['intent','recovery'])('holds %s without retrying the date or releasing the lead',async state=>{
+    const query=vi.fn().mockResolvedValue({rowCount:1,rows:[{state}]})
+    await expect(assertSettledPilotDateJournal({query},scope)).rejects.toThrow('prior_date_write_requires_reconciliation')
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("state in ('intent','recovery')"),['company','orga_one','lead_one'])
+  })
+  it('accepts a settled journal',async()=>{
+    const query=vi.fn().mockResolvedValue({rowCount:0,rows:[]})
+    await expect(assertSettledPilotDateJournal({query},scope)).resolves.toBeUndefined()
   })
 })

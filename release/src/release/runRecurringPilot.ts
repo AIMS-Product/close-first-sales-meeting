@@ -27,6 +27,15 @@ export const recurringConfigurationDigest = (config: RecurringPilotConfiguration
   date:config.date,
 })
 
+/** Pending date outcomes must settle before a new release, even when the displayed date already matches. */
+export async function assertSettledPilotDateJournal(client: Pick<pg.PoolClient,'query'>,
+  scope: {companyId:string;organizationId:string;leadId:string}) {
+  const uncertain=await client.query(`select state from crm_release.owned_since_action
+    where company_id=$1 and organization_id=$2 and lead_id=$3 and state in ('intent','recovery') limit 1`,
+    [scope.companyId,scope.organizationId,scope.leadId])
+  if(uncertain.rowCount)throw new Error('prior_date_write_requires_reconciliation')
+}
+
 /** One scheduler invocation, bounded to the reviewed pilot. Observe is the default; installation is separate. */
 export async function runRecurringPilot(args: string[]) {
   const {values} = parseArgs({args,strict:true,options:{config:{type:'string'},output:{type:'string'},mode:{type:'string',default:'observe'}}})
@@ -101,6 +110,7 @@ export async function runRecurringPilot(args: string[]) {
         try {
           await client.query('begin isolation level repeatable read read only')
           await client.query("select set_config('app.company_id',$1,true),set_config('app.close_organization_id',$2,true)",[p.companyId,p.eligibility.organizationId])
+          await assertSettledPilotDateJournal(client,{companyId:p.companyId,organizationId:p.eligibility.organizationId,leadId})
           installed = !!(await client.query("select to_regclass('crm_release.staged_release_action')::text as name")).rows[0]?.name
           if (installed) stored = (await client.query(`select plan,state from crm_release.staged_release_action
             where company_id=$1 and organization_id=$2 and lead_id=$3`,[p.companyId,p.eligibility.organizationId,leadId])).rows[0]

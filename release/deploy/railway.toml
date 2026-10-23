@@ -1,0 +1,7 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+[deploy]
+startCommand = "node --import tsx src/release/runRecurringJob.ts"
+restartPolicyType = "NEVER"
+# Schedule remains unset until the bounded date apply and zero-write replay are verified.

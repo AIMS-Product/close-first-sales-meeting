@@ -63,6 +63,22 @@ describe('V1 owned-since date coordinator', () => {
     await expect(applyOwnedSince(h.plan, h.activation, h.ports)).rejects.toThrow()
     expect(h.journal.begin).not.toHaveBeenCalled(); expect(h.writeDate).not.toHaveBeenCalled()
   })
+  it('reconciles reordered JSONB receipts without changing their digest or repeating the PUT',async()=>{
+    const h=harness()
+    h.writeDate.mockImplementationOnce(async plan=>{
+      h.raw.rows[0].lead['custom.cf_since']=plan.after;h.raw.rows[0].fresh['custom.cf_since']=plan.after
+      throw new Error('timeout')
+    })
+    await expect(applyOwnedSince(h.plan,h.activation,h.ports)).rejects.toThrow('timeout')
+    const stored=Object.fromEntries(Object.entries(h.plan).reverse()) as unknown as OwnedSincePlan
+    expect(dateActivationGates(stored,h.activation,at)).toEqual([])
+    expect(await reconcileOwnedSince(stored,h.activation,h.ports)).toEqual({state:'verified',writes:0})
+    expect(h.writeDate).toHaveBeenCalledOnce()
+  })
+  it('rejects additional receipt properties',()=>{
+    const h=harness()
+    expect(dateActivationGates({...h.plan,unexpected:'extra'} as OwnedSincePlan,h.activation,at)).toContain('date_plan_not_approved')
+  })
   it('rejects tampered plan values even if the old digest is allowlisted', async () => {
     const h = harness(); const changed = { ...h.plan, after: '2026-10-01T00:00:00Z' }
     expect(dateActivationGates(changed, h.activation, at)).toContain('date_plan_not_approved')
