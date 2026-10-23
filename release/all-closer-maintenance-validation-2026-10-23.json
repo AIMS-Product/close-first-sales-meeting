@@ -1,0 +1,88 @@
+{
+  "verified_on": "2026-10-23",
+  "status": "all_eight_closer_date_maintenance_implemented_tested_preview_ready_not_activated",
+  "source_revision": "127a83838f669a979f746008f4d04d33e6b64fdf",
+  "tests": {
+    "release": {
+      "passed": 446,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python_capture": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "checks": {
+    "release_type_check": "passed",
+    "release_build": "passed",
+    "packaged_python_import": "passed",
+    "postgres_fixture_stopped": true,
+    "diff_check": "passed"
+  },
+  "native_observe": {
+    "current_leads": 1280,
+    "closers": 8,
+    "population_complete": true,
+    "source_captured_at": "2026-10-23T15:25:38.900958+00:00",
+    "logical_reads": 79,
+    "http_attempts": 79,
+    "rate_limited_attempts": 0,
+    "recent_date_proposals": 13,
+    "baseline_date_differences": 806,
+    "date_or_protection_holds": 44,
+    "release_proposals": 1,
+    "unresolved_date_intents": 0,
+    "close_writes": 0,
+    "sql_writes": 0,
+    "event_history_queries": 0,
+    "ledger_mutations": 0
+  },
+  "concrete_packet": {
+    "date_changes": 14,
+    "release_cases": 1,
+    "explicit_case_close_puts": 15,
+    "older_date_differences_not_approved": 805,
+    "approval": false,
+    "digest": "316627e6cc520784dd2857fcd6fbedce9acf9a4e04395e4e7807067bc7e58b86",
+    "path": "evidence/all-closer-maintenance-20261023/approval-packet/preview.html"
+  },
+  "activation": {
+    "wider_dates": false,
+    "wider_owner_release": false,
+    "new_pilot_case": false,
+    "production_deployments": 0,
+    "schedule_changes": 0,
+    "existing_five_lead_pilot": "preserved",
+    "shared_sms_files_or_holds_modified": false,
+    "hot_schedule": "preserved"
+  },
+  "remaining": [
+    "User approval of the concrete wider packet, as originally required",
+    "Native paired worker/runtime receipts before any wider date writes",
+    "Controlled due case: independent native owner/tag/date/journal readback and zero-write replay",
+    "Full QA assignee coverage, Chicago holiday/cutoff policy, shared admission/source and tier/registration integrations",
+    "Qualified-ready logic stays unbuilt until written Joe/Anthony criteria"
+  ],
+  "source_files": {
+    "release/audit/collect_closer_cohort.py": "0895290b5c3d6cf36a3bdbf54b37fe0dd0dd1dfc9d4ad30fc710e0bff4f4dc80",
+    "release/audit/collect_owned_since_full.py": "ededf0d9443c74630d366c978919b3b73f88bd039f9ef74e9353265259c958d0",
+    "release/deploy/Dockerfile": "119b7ba817740b81b0d0e9887b83bef45d5181a0bac1282039681f8e9fc64497",
+    "release/deploy/maintenance.railway.toml": "3cba2b46de62752c180cce08b11fe37fe6e462e26c470b6c352dc7bbe9268dd5",
+    "release/deploy/prepare_context.py": "07cb3d8b4b0e18c225adc9a8a20ace4e4bb24955d98687968b2731874ec829e8",
+    "release/designs/all-closer-maintenance-2026-10-23.md": "435304074ea4c7e4d10f62c6248af8a0bd73d2f58f99a4bb5c60ced5b709033f",
+    "release/package.json": "6459dd3334d6b419971cb23b8b1e9c1140985076258eacca625936e1ae086bbe",
+    "release/src/release/closerCohort.ts": "d637e0dd579852764be327fa1b47aced687712390b5b863aff952e66fc4253bf",
+    "release/src/release/closerCohortPreview.ts": "24294f66a310982f6c8d7d50ad2db7b9b5569fbe1ef5a826c8141ba19afb660e",
+    "release/src/release/ownedSinceMaintenance.ts": "2de598800f9949d3965308fcacbb6b56ff54fdbdb38cbd71c62d2d7569646db1",
+    "release/src/release/ownedSinceProjection.ts": "8a3930a8022e9ed914f855cf5099672ca4dcca65567b05f366fcde929ea6a84e",
+    "release/src/release/runOwnedSinceMaintenance.ts": "80c70de74f1d05b904d9fd1b673710d936d8fef4c2afb23af07b5e47d0c5ed07",
+    "release/src/release/runOwnedSinceMaintenanceJob.ts": "50a9be3b370a41498ee02d66f218bb1ef751575550cdee6db8690910c2b66b00",
+    "release/tests/closerCohort.test.ts": "9d8f55bf95664af23b1305f77ce25421bbf1ca76c5855ce37eb5b7a7406806e4",
+    "release/tests/closerCohortFixtures.ts": "e8b916eb8e258df713459ae0f2869f973476f1bbeb0a3b0a000c8dcfc785583a",
+    "release/tests/ownedSinceJournal.test.ts": "d26b107354aa68a43feb17fe61d6f0b6d25b1cda762b0834c7d1a8d62b014947",
+    "release/tests/ownedSinceMaintenance.test.ts": "743688edcead58e51ccff2c97a31e1b5c36a31164a00baccb7edd09063dabe76",
+    "release/tests/test_closer_cohort_capture.py": "c61e0e06d95887d7651706eb674f208356419d3a34c26ccec9db352ecda46c0a"
+  },
+  "report": "all-closer-maintenance-2026-10-23.md"
+}

@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Five-lead recurring pilot natural timer verified: 34 retained automatic completions/170 lead evaluations, zero writes/errors/stale-scan holds. Current five-lead observe proposes zero changes. Ownership scan fresh; unfinished queue7. Genuine due release and broader rollout remain pending; earliest unprotected clock due Oct24 noon Pacific.",
+  "execution_checkpoint": "All-eight-closer date maintainer and full current-population preview implemented/tested (446 release tests +5 Python). Complete1280-lead native preview found13 recent date changes and one genuinely due release now. Exact packet includes14 date corrections +one controlled Dom/tag release;805 other older date differences remain outside approval. Wider activation stays off pending required concrete-preview approval; existing five-lead pilot preserved.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -401,7 +401,26 @@
       "latest_observe_date_changes": 0,
       "latest_observe_release_proposals": 0
     },
-    "production_date_writer_scope": "Five reviewed lead/ownership stints only; not all eight closers or backlog."
+    "production_date_writer_scope": "Five reviewed lead/ownership stints only; not all eight closers or backlog.",
+    "all_closer_date_maintenance": {
+      "status": "all_eight_closer_date_maintenance_implemented_tested_preview_ready_not_activated",
+      "source_revision": "127a83838f669a979f746008f4d04d33e6b64fdf",
+      "closers": 8,
+      "current_native_leads": 1280,
+      "recent_date_changes": 13,
+      "explicit_release_date_corrections": 1,
+      "controlled_release_cases": 1,
+      "remaining_older_date_differences": 805,
+      "date_writes_per_pass_limit": 5,
+      "activation": false,
+      "new_pilot_case_approved": false,
+      "report": "all-closer-maintenance-2026-10-23.md",
+      "validation": "all-closer-maintenance-validation-2026-10-23.json",
+      "private_approval_preview": "evidence/all-closer-maintenance-20261023/approval-packet/preview.html",
+      "packet_digest": "316627e6cc520784dd2857fcd6fbedce9acf9a4e04395e4e7807067bc7e58b86",
+      "qa_admissions": 0,
+      "scope": "Date-only ongoing changes across eight pinned closers; one separate controlled new-release case pending approval."
+    }
   },
   "pending_requirement_amendment": {
     "reported_on": "2026-10-21",
