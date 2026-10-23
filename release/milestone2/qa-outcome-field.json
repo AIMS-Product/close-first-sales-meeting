@@ -1,0 +1,24 @@
+{
+  "created_on": "2026-10-23",
+  "status": "created_native_verified_recording_only",
+  "object": "lead",
+  "id": "cf_HUTa2ZuyQSz5aft9Ob5Tu4wTXn3iAJTXZo3052tvEOM",
+  "organization_id": "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC",
+  "name": "QA outcome",
+  "type": "choices",
+  "accepts_multiple_values": false,
+  "choices": [
+    "Education",
+    "No connection",
+    "No longer interested in vending",
+    "Qualified and ready to book",
+    "Still researching"
+  ],
+  "authorization": "Direct user request: use the Close API and make a custom single dropdown field called QA outcome with those options",
+  "creation_post_attempts": 1,
+  "lead_values_written": 0,
+  "routing_enabled": false,
+  "qualified_ready_logic_enabled": false,
+  "qa_admission_enabled": false,
+  "private_verification": "evidence/qa-outcome-field-20261023/verified.json"
+}

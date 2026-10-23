@@ -428,6 +428,14 @@
       "artifact_id": "a5180eb4-946a-4164-a76d-10a0ef9cbac8",
       "cron": "12,27,42,57 * * * *",
       "older_difference_count_scope": "805 at the original preview; no older baseline packet applied; current population changes naturally."
+    },
+    "qa_outcome_field": {
+      "status": "created_verified_recording_only",
+      "manifest": "milestone2/qa-outcome-field.json",
+      "single_select": true,
+      "options": 5,
+      "routing_enabled": false,
+      "qualified_ready_logic_enabled": false
     }
   },
   "pending_requirement_amendment": {
