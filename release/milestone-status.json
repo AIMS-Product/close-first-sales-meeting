@@ -436,6 +436,12 @@
       "options": 5,
       "routing_enabled": false,
       "qualified_ready_logic_enabled": false
+    },
+    "qa_assigned_at_field": {
+      "status": "created_verified_unpopulated",
+      "manifest": "milestone2/qa-assigned-at-field.json",
+      "type": "datetime",
+      "automatic_population_enabled": false
     }
   },
   "pending_requirement_amendment": {
