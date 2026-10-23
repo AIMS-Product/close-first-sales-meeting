@@ -19,7 +19,7 @@ export interface DateActivation {
   maximumPlanAgeMs: number; maximumSourceAgeMs: number; maximumOwnershipScanAgeMs: number
   approvalReference: string | null
   ownershipWorker: { revision: string | null; coordinationReceipt: string | null; delegatedLeadIds: string[]; delegatedCloserIds: string[]
-    mode?: 'deployed_delegation' | 'settled_historical'; historicalProof?: HistoricalWorkerProof }
+    mode?: 'deployed_delegation' | 'deployed_closer_delegation' | 'settled_historical'; historicalProof?: HistoricalWorkerProof; closerScopeDigest?: string }
   sharedAssignmentFenceReceipt: string | null
   sharedControlMode?: DateSharedControlMode
 }
@@ -95,6 +95,13 @@ export function dateActivationGates(plan: OwnedSincePlan, activation: DateActiva
     gates.push('date_write_budget_invalid')
   const workerMode=activation.ownershipWorker.mode??'deployed_delegation'
   if (workerMode==='settled_historical') gates.push(...historicalDateGates(plan,activation))
+  else if(workerMode==='deployed_closer_delegation') {
+    const w=activation.ownershipWorker,ids=w.delegatedCloserIds
+    if(!w.revision||!/^[a-f0-9]{40}$/.test(w.revision)||!w.coordinationReceipt||!/^[a-f0-9]{64}$/.test(w.coordinationReceipt)||
+      ids.length!==8||new Set(ids).size!==8||ids.some(id=>!/^user_\w+$/.test(id))||!ids.includes(plan.ownerId)||
+      w.closerScopeDigest!==digest([...ids].sort())||w.delegatedLeadIds.length)
+      gates.push('closer_wide_date_writer_not_delegated')
+  }
   else if (workerMode!=='deployed_delegation') gates.push('date_worker_coordination_mode_invalid')
   else if (!activation.ownershipWorker.revision || !activation.ownershipWorker.coordinationReceipt ||
     !activation.leadIds.every(id => activation.ownershipWorker.delegatedLeadIds.includes(id)) ||

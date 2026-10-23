@@ -9,6 +9,8 @@ import { PgOwnedSinceJournal, readOwnedSincePins } from '../src/release/ownedSin
 import { SharedHoldBridge, type SharedHoldConfiguration } from '../src/release/sharedHoldBridge.js'
 import { runHistoricalDateBatch } from '../src/release/historicalOwnedSinceBatch.js'
 import {correctDateOnlyChunk} from '../src/release/dateOnlyCorrection.js'
+import {maintenanceHarness,runId as maintenanceRunId} from './closerCohortFixtures.js'
+import {maintainOwnedSinceCohort} from '../src/release/ownedSinceMaintenance.js'
 
 describe('durable owned-since pins, write intents and shared exclusion', () => {
   let pool: pg.Pool
@@ -32,6 +34,31 @@ describe('durable owned-since pins, write intents and shared exclusion', () => {
     h.ports.journal = new PgOwnedSinceJournal(pool)
     return h
   }
+  it('enforces the all-closer per-pass budget durably across process restart',async()=>{
+    const h=maintenanceHarness(7);h.ports.date.journal=new PgOwnedSinceJournal(pool)
+    await pool.query('alter schema crm_workflow_control rename to shared_store_fixture_paused')
+    try{
+      const first=await maintainOwnedSinceCohort({raw:h.raw,configuration:h.c,mode:'apply',runId:maintenanceRunId,ports:h.ports})
+      expect(first).toMatchObject({dateWrites:5,dateWriteAttempts:5,releaseWrites:0,stopped:false})
+      const rows=(await pool.query('select state,pilot_id,plan from crm_release.owned_since_action')).rows
+      expect(rows).toHaveLength(5);expect(rows.every(row=>row.state==='verified'&&row.pilot_id===maintenanceRunId)).toBe(true)
+      const restart=await maintainOwnedSinceCohort({raw:h.raw,configuration:h.c,mode:'apply',runId:maintenanceRunId,ports:h.ports})
+      expect(restart).toMatchObject({dateWrites:0,dateWriteAttempts:0,releaseWrites:0,stopped:true})
+      expect(restart.results[0].reason).toBe('date_pilot_write_budget_exhausted')
+      expect(h.writeDate).toHaveBeenCalledTimes(5)
+    }finally{await pool.query('alter schema shared_store_fixture_paused rename to crm_workflow_control')}
+  })
+  it('preserves an expired SMS hold under closer-wide date delegation',async()=>{
+    const h=maintenanceHarness(1);h.ports.date.journal=new PgOwnedSinceJournal(pool)
+    h.c.date.sharedControlMode='required'
+    const {maintenanceConfigurationDigest}=await import('../src/release/ownedSinceMaintenance.js')
+    h.c.activation.configurationDigest=maintenanceConfigurationDigest(h.c)
+    await pool.query("insert into crm_workflow_control.sales_hold values($1,'sms_rest','keep-wide-date','2026-01-01','2026-01-02','{}')",[String(h.raw.rows[0].lead.id)])
+    const result=await maintainOwnedSinceCohort({raw:h.raw,configuration:h.c,mode:'apply',runId:maintenanceRunId,ports:h.ports})
+    expect(result.stopped).toBe(true);expect(result.dateWriteAttempts).toBe(0)
+    expect(h.writeDate).not.toHaveBeenCalled()
+    expect((await pool.query("select token from crm_workflow_control.sales_hold where token='keep-wide-date'")).rowCount).toBe(1)
+  })
   it('journals historical correction through existing tables without changing genuine ownership evidence',async()=>{
     const h=historicalHarness();h.ports.journal=new PgOwnedSinceJournal(pool)
     const before=await pool.query('select * from app.close_owner_since_current order by company_id,lead_id')

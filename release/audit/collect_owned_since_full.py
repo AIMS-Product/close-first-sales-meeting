@@ -50,17 +50,19 @@ def load_credentials():
 
 
 class Reader:
-    def __init__(self, output, phase):
+    def __init__(self, output, phase, metadata_fields=()):
         self.session=requests.Session()
         self.session.auth=(os.environ['CLOSE_API_KEY'],'')
         self.output=output
         self.phase=phase
         self.trace=[]
         self.next_at=0
+        self.metadata_fields=tuple(metadata_fields)
 
     def read(self,path,params=None,body=None):
         allowed=('/data/search/','/activity/meeting/','/opportunity/','/task/','/status/lead/','/status/opportunity/',
-            '/custom_field/lead/'+OWNER+'/','/custom_field/lead/'+SINCE+'/')
+            '/custom_field/lead/'+OWNER+'/','/custom_field/lead/'+SINCE+'/') + tuple(
+                '/custom_field/lead/'+field+'/' for field in self.metadata_fields)
         if path not in allowed or (body is not None and path!='/data/search/'):
             raise RuntimeError('audit_read_endpoint_denied')
         for attempt in range(7):
@@ -74,6 +76,7 @@ class Reader:
                 time.sleep(attempt+1)
                 continue
             self.trace.append({'at':now(),'method':'POST_SEARCH' if body is not None else 'GET','path':path,
+                'request_sha256':hashlib.sha256(json.dumps({'params':params,'body':body},sort_keys=True).encode()).hexdigest(),
                 'status':response.status_code,'response_sha256':hashlib.sha256(response.content).hexdigest()})
             if response.status_code==429 or response.status_code>=500:
                 time.sleep(min(30,max(1,float(response.headers.get('retry-after',2)))))
