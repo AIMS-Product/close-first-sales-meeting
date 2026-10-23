@@ -1,5 +1,9 @@
 # All-eight-closer date maintenance — implemented, exact packet ready
 
+**Latest:** user approved continuation; native preflight and automatic approval-review
+block are recorded in [the rollout checkpoint](approved-rollout-checkpoint-2026-10-23.md).
+No wider CRM writes or date-maintenance activation have occurred.
+
 ## Completed implementation
 
 User requested implementation progress instead of waiting on the existing five-lead
