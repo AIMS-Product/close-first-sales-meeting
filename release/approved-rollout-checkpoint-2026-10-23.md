@@ -1,5 +1,9 @@
 # Approved rollout checkpoint — October 23, 2026
 
+**Resolved:** the user provided the requested explicit confirmation. Execution and
+activation are complete in [the current record](all-closer-activation-2026-10-23.md).
+The approval-review block below is retained as a historical checkpoint.
+
 The user said **“I approve continue”** after the concrete next-step summary for
 14 date corrections, the Tiff → Dom/original-closer-tag case, verification and
 all-eight-closer date-only maintenance. The exact packet remains preserved under

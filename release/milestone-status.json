@@ -42,9 +42,9 @@
         "Joe written exception policy and evidence adapter",
         "Approved scan/preview/deployment freshness limits",
         "Marker mapping and fresh new-release pilot cutoff/allowlist/action-limit approval",
-        "Existing migration path installation, role grants and RLS readback",
+        "Full QA control-store installation, role grants and RLS readback; date/Dom control tables are installed",
         "Final shared module pin and all writer deployment/quiescence receipts",
-        "One approved live admission with independent readback, duplicate and recovery proof"
+        "One approved live QA admission with independent readback, duplicate and recovery proof; temporary Dom staging is verified"
       ],
       "implementation_evidence": [
         "milestone2/README.md",
@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "All-eight-closer date maintainer and full current-population preview implemented/tested (446 release tests +5 Python). Complete1280-lead native preview found13 recent date changes and one genuinely due release now. Exact packet includes14 date corrections +one controlled Dom/tag release;805 other older date differences remain outside approval. Wider activation stays off pending required concrete-preview approval; existing five-lead pilot preserved.",
+  "execution_checkpoint": "Explicit approval received. Thirteen reviewed date corrections and one controlled Dom/original-closer-tag release independently verified; stale changed-owner correction held. Twelve date replays and five-record release replay made zero duplicate PUTs. Eight-closer date-only maintenance live at 12/27/42/57 with five-attempt cap; first isolated pass verified five additional recent date changes. Final scheduled image equals tested image. Eighteen date actions, one staging action verified, zero unresolved. Full QA and wider owner-release intake remain off; milestone 2 active.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -96,7 +96,7 @@
     "shared_guard_migration_certified": false,
     "qa_assignee_manifest": "milestone2/qa-assignee.json",
     "date_pilot_authorized": true,
-    "date_pilot_status": "bounded_recurring_pilot_live_one_verified_date_action",
+    "date_pilot_status": "first_real_release_verified_and_all_eight_closer_date_maintenance_live",
     "date_writer_schema_installed": true,
     "date_worker_settings_staged": true,
     "date_only_shared_mode": "absent_date_pilot",
@@ -359,51 +359,51 @@
     "ownership_worker_previous_candidate_revision": "0bcea9b856a8ead378e6b7d9b874a3252ffd11e3",
     "previous_date_pilot_status": "blocked_by_railway_platform_deployment_pause",
     "recurring_first_meeting_release": {
-      "status": "bounded_five_lead_pilot_live_real_release_acceptance_pending",
-      "source_revision": "5ae15e6746179f8ec7e32fbb5793b09cdb923eb3",
+      "status": "first_real_release_verified_bounded_five_lead_pilot_live",
+      "source_revision": "127a83838f669a979f746008f4d04d33e6b64fdf",
       "worker_source_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
       "sampled": 5,
       "proposed_date_changes": 1,
       "proposed_releases": 0,
-      "release_tests_passed": 404,
+      "release_tests_passed": 446,
       "gateway_tests_passed": 245,
-      "production_writes": 1,
+      "production_writes": 3,
       "staging_journal_installed": true,
       "scheduler_installed": true,
       "activation": true,
-      "report": "recurring-activation-2026-10-22.md",
-      "validation": "recurring-activation-validation-2026-10-22.json",
+      "report": "all-closer-activation-2026-10-23.md",
+      "validation": "all-closer-activation-validation-2026-10-23.json",
       "preview": "evidence/recurring-first-meeting-20261022-current-review/preview.html",
       "remaining": [
-        "Genuinely new due release with fresh protections, independent owner/tag/journal readback and zero-write replay before broader rollout",
-        "Evaluate ordinary ownership-scan freshness while the existing worker drains its queue; do not advance cursors manually",
-        "Separate scope/budgets and complete date maintenance coverage before closer-wide delegation",
-        "Trusted manual-Lost source adapter before early day30 releases",
-        "Full QA admission calendar/coverage/shared hold/source and downstream gates remain tracked"
+        "Trusted manual-Lost source adapter before early releases",
+        "Full QA calendar/coverage/shared hold/source and downstream acceptance",
+        "Separate concrete preview/approval before wider automatic owner-release intake"
       ],
-      "production_datetime_writes": 1,
-      "production_release_writes": 0,
+      "production_datetime_writes": 2,
+      "production_release_writes": 1,
       "activation_scope": "five exact reviewed lead/ownership events",
-      "worker_deployment_id": "2bd1bb90-5f0e-4355-b368-81b46abcda45",
+      "worker_deployment_id": "d9b6e100-5d9a-4183-9596-7b9921a4d61d",
       "pilot_service_id": "65aa6834-caaa-436a-9ed3-a4b18809d5a6",
-      "pilot_artifact_id": "9eae4cae-a82e-4fd2-a875-f5ec320cf010",
+      "pilot_artifact_id": "a0335c45-6495-426d-aa99-d1320c07230c",
       "cron": "7,22,37,52 * * * *",
       "restart_policy": "NEVER",
       "unresolved_date_actions": 0,
-      "actual_new_recurring_releases_verified": 0,
+      "actual_new_recurring_releases_verified": 1,
       "broader_rollout": false,
       "natural_timer_run_observed": true,
       "forced_scheduled_artifact_execution_verified": true,
       "earliest_potential_release": "2026-10-24T19:00:00Z",
       "natural_timer_validation": "recurring-followup-validation-2026-10-23.json",
       "natural_timer_completed_runs_in_retained_window": 34,
-      "latest_followup_report": "recurring-followup-2026-10-23.md",
+      "latest_followup_report": "all-closer-activation-2026-10-23.md",
       "latest_observe_date_changes": 0,
-      "latest_observe_release_proposals": 0
+      "latest_observe_release_proposals": 0,
+      "real_release_zero_write_replay_verified": true,
+      "natural_timer_count_scope": "34 completions in the earlier retained pre-cutover window; the paired artifact has a separate successful isolated cloud execution receipt."
     },
-    "production_date_writer_scope": "Five reviewed lead/ownership stints only; not all eight closers or backlog.",
+    "production_date_writer_scope": "Eight pinned closers: recent ownership/first-meeting revisions since approved cutover; at most five date PUT attempts per pass. Older baseline packets are not implicitly applied.",
     "all_closer_date_maintenance": {
-      "status": "all_eight_closer_date_maintenance_implemented_tested_preview_ready_not_activated",
+      "status": "live_independently_verified",
       "source_revision": "127a83838f669a979f746008f4d04d33e6b64fdf",
       "closers": 8,
       "current_native_leads": 1280,
@@ -412,14 +412,22 @@
       "controlled_release_cases": 1,
       "remaining_older_date_differences": 805,
       "date_writes_per_pass_limit": 5,
-      "activation": false,
-      "new_pilot_case_approved": false,
-      "report": "all-closer-maintenance-2026-10-23.md",
-      "validation": "all-closer-maintenance-validation-2026-10-23.json",
+      "activation": true,
+      "new_pilot_case_approved": true,
+      "report": "all-closer-activation-2026-10-23.md",
+      "validation": "all-closer-activation-validation-2026-10-23.json",
       "private_approval_preview": "evidence/all-closer-maintenance-20261023/approval-packet/preview.html",
       "packet_digest": "316627e6cc520784dd2857fcd6fbedce9acf9a4e04395e4e7807067bc7e58b86",
       "qa_admissions": 0,
-      "scope": "Date-only ongoing changes across eight pinned closers; one separate controlled new-release case pending approval."
+      "scope": "Date-only ongoing changes across eight pinned closers; wider owner-release intake and full QA remain off.",
+      "reviewed_date_corrections_verified": 13,
+      "stale_stint_correction_held": 1,
+      "controlled_releases_verified": 1,
+      "ongoing_first_pass_dates_verified": 5,
+      "service_id": "ff054f37-f36d-477c-85bd-6ee05c95a734",
+      "artifact_id": "a5180eb4-946a-4164-a76d-10a0ef9cbac8",
+      "cron": "12,27,42,57 * * * *",
+      "older_difference_count_scope": "805 at the original preview; no older baseline packet applied; current population changes naturally."
     }
   },
   "pending_requirement_amendment": {
@@ -436,11 +444,15 @@
       "Milestone 2 journal/preview/admission race proof under new clock"
     ],
     "historical_acceptance": "Existing closure/test records certify the earlier assignment-clock versions only",
-    "latest_design": "designs/first-meeting-clock-amendment-2026-10-22.md"
+    "latest_design": "designs/first-meeting-clock-amendment-2026-10-22.md",
+    "date_only_clock_activation_complete": true,
+    "remaining_activation_scope": "Full QA admission and its writer/calendar integrations."
   },
   "production_activation_scope": {
     "bounded_five_lead_date_and_dom_staging_pilot": true,
     "broader_recurring_intake": false,
-    "full_qa_admission": false
-  }
+    "full_qa_admission": false,
+    "all_eight_closer_date_maintenance": true
+  },
+  "production_activation_definition": "Top-level production_activation refers to full QA workflow; see granular production_activation_scope for the approved live date and temporary-Dom pilot components."
 }

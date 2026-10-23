@@ -1,0 +1,155 @@
+{
+  "verified_on": "2026-10-23",
+  "status": "approved_dates_and_first_release_verified_eight_closer_date_maintenance_live",
+  "approval": {
+    "approvedAt": "2026-10-23 16:14:31.999622+00:00",
+    "userQuote": "I approve",
+    "precedingConfirmationRequest": "apply those 13 corrections, transfer/tag Tiff, then activate date maintenance for all eight closers",
+    "approvalReference": "Direct user 2026-10-23: I approve; apply the 13 corrections, transfer/tag Tiff, then activate date maintenance for all eight closers. Exclude the changed-owner record and 805 older discrepancies.",
+    "packetDigest": "316627e6cc520784dd2857fcd6fbedce9acf9a4e04395e4e7807067bc7e58b86"
+  },
+  "source_revision": "127a83838f669a979f746008f4d04d33e6b64fdf",
+  "worker_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
+  "reviewed_batch": {
+    "original_date_cases": 14,
+    "held_stale_ownership_stint": 1,
+    "verified_date_puts": 13,
+    "verified_owner_batch_puts": 1,
+    "total_close_puts": 14,
+    "duplicate_close_puts": 0
+  },
+  "ongoing_maintenance_first_pass": {
+    "closers": 8,
+    "date_write_attempts": 5,
+    "verified_date_puts": 5,
+    "owner_release_puts": 0,
+    "stopped": false,
+    "maximum_attempts_per_pass": 5,
+    "maintenance_start_at": "2026-10-23T00:49:21Z",
+    "original_805_baseline_packet_applied": false
+  },
+  "current_approval_totals": {
+    "verified_date_actions": 18,
+    "verified_staging_actions": 1,
+    "close_puts": 19,
+    "unresolved_date_actions": 0,
+    "independent_native_lead_checks": 18,
+    "manual_exclusion_preserved": true,
+    "stale_stint_correction_applied": false
+  },
+  "activation": {
+    "all_eight_closer_date_maintenance": true,
+    "five_exact_stint_release_pilot": true,
+    "broader_owner_release_intake": false,
+    "full_qa_admission": false,
+    "backlog_releases": false,
+    "hot_modified": false,
+    "shared_sms_files_or_holds_modified": false,
+    "ledger_queries": 0,
+    "ledger_mutations": 0
+  },
+  "schedules": {
+    "pilot": {
+      "id": "d4a8f46f-b111-4de8-9dda-db6872a0f052",
+      "serviceId": "65aa6834-caaa-436a-9ed3-a4b18809d5a6",
+      "environmentId": "a4814962-cf90-46bd-aa12-74b7482246be",
+      "cronSchedule": "7,22,37,52 * * * *",
+      "restartPolicyType": "NEVER",
+      "startCommand": "node --import tsx src/release/runRecurringJob.ts",
+      "builder": "RAILPACK",
+      "dockerfilePath": "/Dockerfile"
+    },
+    "maintenance": {
+      "id": "c4a5121d-80bd-4162-aa57-d22fcead8c9e",
+      "serviceId": "ff054f37-f36d-477c-85bd-6ee05c95a734",
+      "environmentId": "a4814962-cf90-46bd-aa12-74b7482246be",
+      "cronSchedule": "12,27,42,57 * * * *",
+      "restartPolicyType": "NEVER",
+      "startCommand": "node --import tsx src/release/runOwnedSinceMaintenanceJob.ts",
+      "builder": "RAILPACK",
+      "dockerfilePath": "/Dockerfile"
+    },
+    "hot": {
+      "id": "f1fd9d64-bffe-4ab7-aa67-0c30aa3efbaa",
+      "serviceId": "5c74cb07-e5ad-46a4-ad1a-e7e5f9fc8dba",
+      "environmentId": "a4814962-cf90-46bd-aa12-74b7482246be",
+      "cronSchedule": "17 * * * *",
+      "restartPolicyType": "NEVER",
+      "startCommand": "python close_status_cycle.py",
+      "builder": "RAILPACK",
+      "dockerfilePath": "Dockerfile"
+    }
+  },
+  "worker_contract": {
+    "packetDigest": "316627e6cc520784dd2857fcd6fbedce9acf9a4e04395e4e7807067bc7e58b86",
+    "maintenanceStartAt": "2026-10-23T00:49:21Z",
+    "closerIds": [
+      "user_1TKtkacQ7ZMKkcqnmCERikTYWwGltp5XUjEE9Hshple",
+      "user_6kp6k4OcqKqFNrxGjgMUncedjiCYC6JHU8EI28F7etV",
+      "user_7F059xEinVentOEvkRMP77fWZyvwUiTRTUOuhD11J0e",
+      "user_7HSxi55O8q5jO11khvrTcAGoL2nlcoa3kZ6loAY6i78",
+      "user_F0VeLnOQlWpkDncNW8rBl1V2QJ08fnDt6DcUjNATUJK",
+      "user_rJngzi4LOFXzpNb0bLi1ZtKRlRkga2fYuf4QrYpAmIc",
+      "user_wF5aATmDljO6g6AHqehRPVmfCmH5j9VszbO6Q6Pjzm4",
+      "user_wHm1vcLde4RExd3vv9UOjnms5Oz8ssXg8600mQuxMPb"
+    ],
+    "closerScopeDigest": "ab8808add32f35be44e30b96345cf10d58ca20714808ee2574ee7efd09ed8174",
+    "maximumWritesPerPass": 5,
+    "workerRevision": "155d695617a7c73cda3decfa78eec4cf29589340",
+    "runtimeRevision": "127a83838f669a979f746008f4d04d33e6b64fdf",
+    "firstMeetingRule": "first_scheduled_closer_meeting.v2",
+    "ownerReleaseIntake": "five reviewed pilot stints only",
+    "qaAdmission": false,
+    "coordinationReceipt": "886767a165179647a82284e7e3db74fd190c3c3bd35e7742a8256c2717997aed",
+    "pilotLeadCount": 5,
+    "exactPilotScopeStoredInPrivateEvidence": true
+  },
+  "runtime_artifacts": {
+    "pilot": {
+      "id": "a0335c45-6495-426d-aa99-d1320c07230c",
+      "status": "SUCCESS",
+      "imageDigest": "sha256:701105bb4a8601e0ba24ebc08102e850553ffb6a4aebf5fc665a479704c5fee3",
+      "buildOnly": true
+    },
+    "maintenance": {
+      "id": "a5180eb4-946a-4164-a76d-10a0ef9cbac8",
+      "status": "SUCCESS",
+      "imageDigest": "sha256:297f4b58b7eb7fac15f90cdc0c078c3bdf58331863b81be570003b7882a18080",
+      "buildOnly": true
+    }
+  },
+  "scheduled_maintenance_image_matches_successful_apply": true,
+  "first_natural_maintenance_run_observed": false,
+  "verification": {
+    "reviewed_dates_independent_readback": true,
+    "all_twelve_date_replays_zero_puts": true,
+    "five_lead_pilot_replay_zero_puts": true,
+    "isolated_cloud_pilot_zero_puts": true,
+    "isolated_cloud_maintenance_five_verified_puts": true,
+    "final_native_config_hashes_match": true,
+    "role_limited_and_forced_rls": true,
+    "broad_update_or_delete_grants": false,
+    "release_type_check": "passed",
+    "release_build": "passed",
+    "unchanged_source_certification": {
+      "release_tests_passed": 446,
+      "python_capture_tests_passed": 5,
+      "full_suite_rerun_for_documentation_only_changes": false
+    }
+  },
+  "retained_failed_checks": {
+    "initial_manual_cloud_checks": "stopped on source reads, before additional date intents/PUTs; timers paused for diagnosis",
+    "direct_cloud_diagnostic": "13 GETs, zero mutations, succeeded",
+    "root_cause": "provider-specific cause not established by generic error; isolated job executions succeeded",
+    "ssh": "unavailable; no new key/account created"
+  },
+  "remaining": [
+    "Milestone 2 full QA coverage and approved Chicago holiday/entry-day/cutoff policy",
+    "Shared QA hold and competing-writer integration acceptance",
+    "Joe approval of proposed exception reason/end-date, 14-day cap and one-extension policy",
+    "Acquisition-source and downstream tier/registration contracts",
+    "Trusted manual-Lost provenance before early releases",
+    "Written Joe/Anthony criteria before qualified-ready logic; compensation/Avoma/report definitions remain tracked"
+  ],
+  "private_evidence": "evidence/confirmed-rollout-20261023/"
+}
