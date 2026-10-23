@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "Initial3900-lead cleanup complete and independently verified. Each owned by Dom with original-closer release label. Tom remains Scott-owned/manual Yes.3900 accepted two-field updates,9 reconciled429 rejections,zero unresolved. Continue recurring first-meeting date maintenance and release implementation; production activation remains off.",
+  "execution_checkpoint": "Initial3900-lead Dom cleanup complete and independently verified; Tom excluded. Subsequent recurring first-meeting/date-plus-release pilot implemented and tested (393 CRM/245 gateway), five-record observe run succeeds with zero releases/writes. Migration, paired deployments, cutoff and pilot approval/live proof remain; recurring activation and milestone3 stay off.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -92,11 +92,11 @@
     "date_writer_implementation": "first-call/writer-implementation.md",
     "date_writer_validation": "first-call/writer-validation.json",
     "date_writer_code_available": true,
-    "ownership_worker_candidate_revision": "0bcea9b856a8ead378e6b7d9b874a3252ffd11e3",
+    "ownership_worker_candidate_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
     "shared_guard_migration_certified": false,
     "qa_assignee_manifest": "milestone2/qa-assignee.json",
     "date_pilot_authorized": true,
-    "date_pilot_status": "blocked_by_railway_platform_deployment_pause",
+    "date_pilot_status": "historical_corrections_complete_recurring_cutover_pending",
     "date_writer_schema_installed": true,
     "date_worker_settings_staged": true,
     "date_only_shared_mode": "absent_date_pilot",
@@ -355,6 +355,32 @@
       "final_native_matches": 3900,
       "tom_exclusion_preserved": true,
       "final_readback": "evidence/staged-release-dom-execution-20261022/run-20261022T233919015069/independent-verification.json"
+    },
+    "ownership_worker_previous_candidate_revision": "0bcea9b856a8ead378e6b7d9b874a3252ffd11e3",
+    "previous_date_pilot_status": "blocked_by_railway_platform_deployment_pause",
+    "recurring_first_meeting_release": {
+      "status": "bounded_recurring_pilot_implemented_tested_not_activated",
+      "source_revision": "b68011dd13e9b3d420c62437fc140b6f89bbd295",
+      "worker_source_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
+      "sampled": 5,
+      "proposed_date_changes": 1,
+      "proposed_releases": 0,
+      "release_tests_passed": 393,
+      "gateway_tests_passed": 245,
+      "production_writes": 0,
+      "staging_journal_installed": false,
+      "scheduler_installed": false,
+      "activation": false,
+      "report": "recurring-pilot-2026-10-22.md",
+      "validation": "recurring-validation-2026-10-22.json",
+      "preview": "evidence/recurring-first-meeting-20261022-current-review/preview.html",
+      "remaining": [
+        "Reviewed bounded pilot cutoff/configuration",
+        "Mutable staging journal installation and production-role/RLS readback",
+        "Paired worker and CRM deployment receipts",
+        "One genuinely new recurring live admission and replay/recovery proof before scheduler installation or broader rollout",
+        "Trusted manual-Lost adapter before early day30 releases"
+      ]
     }
   },
   "pending_requirement_amendment": {

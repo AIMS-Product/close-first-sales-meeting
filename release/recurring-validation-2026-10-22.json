@@ -1,0 +1,78 @@
+{
+  "verified_on": "2026-10-22",
+  "status": "bounded_recurring_pilot_implemented_tested_not_activated",
+  "crm_source_revision": "b68011dd13e9b3d420c62437fc140b6f89bbd295",
+  "worker_source_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
+  "tests": {
+    "release": {
+      "passed": 393,
+      "failed": 0,
+      "skipped": 0
+    },
+    "gateway": {
+      "passed": 245,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cleanup_python": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "checks": {
+    "release_types": "passed",
+    "release_build": "passed",
+    "worker_scoped_types": "passed",
+    "python_compilation": "passed",
+    "local_fixture_stopped": true
+  },
+  "bounded_native_smoke": {
+    "sampled": 5,
+    "runtime_errors": 0,
+    "proposed_date_changes": 1,
+    "proposed_releases": 0,
+    "stale_scan_holds": 0,
+    "production_writes": 0,
+    "new_staging_table_installed": false
+  },
+  "production": {
+    "initial_cleanup_accepted_updates": 3900,
+    "initial_cleanup_verified": 3900,
+    "recurring_writes": 0,
+    "migrations_applied": 0,
+    "worker_deployments": 0,
+    "new_schedules": 0,
+    "activation": false,
+    "ledger_mutations": 0
+  },
+  "preview": "evidence/recurring-first-meeting-20261022-current-review/preview.html",
+  "runtime_report": "evidence/recurring-first-meeting-20261022-runtime-rollout/result.json",
+  "source_files": {
+    "release/package.json": "b2206187163d893e55cc956598b5801e65a4274805a555518755403a1a43ee0c",
+    "release/read_qa_sample.py": "9121500bd92de673f541bfaa721e2904fec821ce92844c019a011732fe34871c",
+    "release/recurring-pilot-2026-10-22.md": "3ce436694a7e6f5fec1a1721a5be1224c3549ebfedc128536681a8765f4648b0",
+    "release/sql/004_staged_release_journal.sql": "0c91a1d49bb021ede4e78dbb9c2a931f341ab824f60ea217423e942bf2ea555c",
+    "release/src/release/firstCallClock.ts": "4130297321deaf1f21330bfff6a3303b789c549a7e34baf7a91a55115ea6e5e0",
+    "release/src/release/ownedSinceRuntime.ts": "aa870bbd79a6f431293291f77b02d2c81b8d1b38d22f816d6992ee2cbc662bc8",
+    "release/src/release/recurringPreview.ts": "0c78157c4a9e41d76f929b1b9865ebe4c0b199cc9f6a331b514414560342bd36",
+    "release/src/release/recurringRelease.ts": "f6a141d4b4bf279c6bc8148c67aca4a2001c4f7b1c5c45a75f6a945cce59cf2a",
+    "release/src/release/runRecurringPilot.ts": "b15322019b798f01ec7a60c47644a244fe0442585d06ffa323939a6fe0b81cf2",
+    "release/src/release/stagedRelease.ts": "3ec6fdbd1cab316b76282346d75c6a63ec424c8b9cd68a41edf9fa94944c4ca5",
+    "release/src/release/stagedReleaseJournal.ts": "0b28d7521ff96a157f153ded9f5dfe8716aca90476d7566f50a03b870151c525",
+    "release/tests/recurringPilot.test.ts": "09b99d244649fcf61df9e2bcb10d401b56aa7cd70b6152737da6db7ee0c8d29d",
+    "release/tests/recurringRelease.test.ts": "9068ecd66ccdb53366d7440e0c48a8084c8893509d570e6eaebb0956dfa63c24",
+    "release/tests/stagedReleaseJournal.test.ts": "f065d4130f2ba1831cd3c55ebd37910e86b99433889db9c073112011f4e4dd55"
+  },
+  "worker_files": {
+    "services/steeltrap-gateway/src/ownership/ownerSincePolicy.ts": "891984fdeceba7fb704b5071df3ebb56d5374d945531b58a8193ae92aa350ae8",
+    "services/steeltrap-gateway/src/ownership/ownerSinceWorker.ts": "695da0a8e6514563ed07e3e85d045dc722f40a22f4994ee779971e935c151771",
+    "services/steeltrap-gateway/__tests__/ownerSince.test.ts": "523879c26dc997678ff69984e9cdd107a42bd9c7aaaa439b41c389c44919860d"
+  },
+  "pending": [
+    "Reviewed bounded pilot cutoff/configuration",
+    "Mutable staging journal installation and production-role/RLS readback",
+    "Paired worker and CRM deployment receipts",
+    "One genuinely new recurring live admission and replay/recovery proof before scheduler installation or broader rollout",
+    "Trusted manual-Lost adapter before early day30 releases"
+  ]
+}
