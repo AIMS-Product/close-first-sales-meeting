@@ -18,13 +18,14 @@ export async function previewRecurring(args: string[]) {
       lostStatusId:'stat_aR2jBa8YnTNZmHAnPsnlQuinBdaXpSBCkZGP3UvoBlV',
       protectedStatusIds:['stat_U9MI7pqsvIjceTv3pCU7b1EghO8Q83h1HUcL6fGVyi6','stat_0oW3iRpVp9z5DJq0cuwI1HgR0XhHAhykEPPIq4TFsxd'],
       exceptionPolicyConfirmed:true,pilotCutoff:null},
-    manualExclusionFieldId:raw.fields.exclusion,
+    manualExclusionFieldId:raw.fields.exclusion,maximumOwnershipScanAgeMs:120000,
     manualExclusionPolicyReference:'Direct user 2026-10-22: Approved_Release_Exclusion=Yes is a manual exclusion; no automatic expiry or extension rules.',
     stagingOwnerId:RELEASE_STAGING_OWNER}
   const candidates=planRecurringRelease(raw,policy)
   const ids=raw.rows.map(r => String(r.lead.id))
   const config: RecurringPilotConfiguration={policy,python:'/Users/dellis2/Desktop/Repos/Stephen Close/.local-automation-venv/bin/python',
     activation:{enabled:false,approvalReference:null,policyDigest:releaseDigest(policy),configurationDigest:'',leadIds:ids,
+      ownershipEventIds:Object.fromEntries(raw.rows.map(row => [String(row.lead.id),String(row.proof.event_id)])),
       ownershipWorkerReceipt:null,stagingStorageReceipt:null},maximumReleases:5,
     date:{companyId:raw.companyId,organizationId:raw.organizationId,maximumWrites:5,maximumPlanAgeMs:60000,
       maximumSourceAgeMs:60000,maximumOwnershipScanAgeMs:120000,approvalReference:null,

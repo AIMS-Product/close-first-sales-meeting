@@ -7,7 +7,7 @@ const policy = (): RecurringReleasePolicy => ({companyId:'88a28173-2a61-4cbb-92e
   eligibility:{organizationId:'orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC',closerIds:['user_closer'],
     pipelineId:'pipe_78hyBUVS7IKikGEmstObu1',lostStatusId:'stat_lost',protectedStatusIds:['stat_dnc'],
     exceptionPolicyConfirmed:false,pilotCutoff:'2026-10-21T00:00:00Z'},
-  manualExclusionFieldId:'cf_exclusion',manualExclusionPolicyReference:'test fixture only',stagingOwnerId:RELEASE_STAGING_OWNER})
+  manualExclusionFieldId:'cf_exclusion',maximumOwnershipScanAgeMs:120000,manualExclusionPolicyReference:'test fixture only',stagingOwnerId:RELEASE_STAGING_OWNER})
 const raw = () => {
   const r=evidence()
   r.rows[0].meetings[0].starts_at='2026-09-21T18:00:00Z'
@@ -102,6 +102,11 @@ describe('recurring first-meeting release under temporary Dom staging', () => {
     expect(planRecurringRelease(r,policy())[0].gates).toContain('ownership_worker_pending_or_unknown')
     expect(planRecurringRelease(raw(),policy(),{pins:{lead_one:{ownershipEventId:'ev_prior',activityId:'acti_old'}}})[0].gates)
       .toContain('first_call_pin_belongs_to_another_ownership_stint')
+  })
+  it('does not trust matching current owners when the ownership scan is stale', () => {
+    const r=raw();r.ownershipScanAt='2026-10-20T18:00:00Z'
+    const candidate=planRecurringRelease(r,policy())[0]
+    expect(candidate.gates).toContain('ownership_scan_stale_or_unverified');expect(candidate.releasePlan).toBeNull()
   })
   it('does not write without separate recurring cutover approval', async () => {
     const h=harness(),p=policy(),readFresh=vi.fn(async () => h.raw)

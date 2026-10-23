@@ -10,9 +10,9 @@ function configuration(): RecurringPilotConfiguration {
   const h=harness(),{approvedPlanDigests:_digests,leadIds:_ids,pilotId:_pilot,...date}=activation(h.plan)
   const config:RecurringPilotConfiguration={policy:{companyId:h.plan.companyId,automationId:'fixture-pilot',
     eligibility:{organizationId:h.plan.organizationId,closerIds:['user_closer'],pipelineId:'pipe_test',lostStatusId:'stat_lost',
-      protectedStatusIds:[],exceptionPolicyConfirmed:false,pilotCutoff:null},manualExclusionFieldId:'cf_exclusion',
+      protectedStatusIds:[],exceptionPolicyConfirmed:false,pilotCutoff:null},manualExclusionFieldId:'cf_exclusion',maximumOwnershipScanAgeMs:120000,
     manualExclusionPolicyReference:null,stagingOwnerId:RELEASE_STAGING_OWNER},python:'/fixture/.local-automation-venv/bin/python',
-    activation:{enabled:false,approvalReference:null,policyDigest:'',configurationDigest:'',leadIds:['lead_one'],
+    activation:{enabled:false,approvalReference:null,policyDigest:'',configurationDigest:'',leadIds:['lead_one'],ownershipEventIds:{lead_one:'ev_current'},
       ownershipWorkerReceipt:null,stagingStorageReceipt:null},maximumReleases:1,date}
   config.activation.policyDigest=releaseDigest(config.policy)
   config.activation.configurationDigest=recurringConfigurationDigest(config)

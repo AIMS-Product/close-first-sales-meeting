@@ -17,12 +17,13 @@ import type { DateActivation } from './ownedSinceProjection.js'
 export interface RecurringPilotConfiguration {
   policy: RecurringReleasePolicy
   python: string
-  activation: Parameters<typeof applyRecurringRelease>[0]['activation'] & {configurationDigest:string}
+  activation: Parameters<typeof applyRecurringRelease>[0]['activation'] & {configurationDigest:string;ownershipEventIds:Record<string,string>}
   date: Omit<DateActivation,'approvedPlanDigests'|'leadIds'|'pilotId'>
   maximumReleases: number
 }
 export const recurringConfigurationDigest = (config: RecurringPilotConfiguration) => releaseDigest({
-  policy:config.policy,python:config.python,leadIds:config.activation.leadIds,maximumReleases:config.maximumReleases,
+  policy:config.policy,python:config.python,leadIds:config.activation.leadIds,
+  ownershipEventIds:config.activation.ownershipEventIds,maximumReleases:config.maximumReleases,
   date:config.date,
 })
 
@@ -34,6 +35,8 @@ export async function runRecurringPilot(args: string[]) {
   const p = config.policy, a = config.activation
   if (!p || !a || !a.leadIds?.length || a.leadIds.length > 5 || new Set(a.leadIds).size !== a.leadIds.length ||
       a.leadIds.some(id => !/^lead_\w+$/.test(id)) || a.policyDigest !== releaseDigest(p) ||
+      !a.ownershipEventIds || Object.keys(a.ownershipEventIds).length !== a.leadIds.length ||
+      a.leadIds.some(id => !/^ev_\w+$/.test(a.ownershipEventIds[id] ?? '')) ||
       a.configurationDigest !== recurringConfigurationDigest(config) ||
       !Number.isInteger(config.maximumReleases) || config.maximumReleases < 1 || config.maximumReleases > 5) throw new Error('bounded_recurring_configuration_required')
   if (values.mode === 'apply' && (!a.enabled || !a.approvalReference || !a.ownershipWorkerReceipt ||
@@ -48,6 +51,12 @@ export async function runRecurringPilot(args: string[]) {
     user:process.env.LAKEBASE_USER,password:process.env.LAKEBASE_PASSWORD,
     ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:4,connectionTimeoutMillis:20000})
   const read = createFirstMeetingSourceReader({python:config.python,evidenceDirectory:output})
+  const readPilot = async (leadId:string) => {
+    const raw = await read({organizationId:p.eligibility.organizationId,leadId})
+    if (raw.rows.length !== 1 || raw.rows[0].proof.event_id !== a.ownershipEventIds[leadId])
+      throw new Error('reviewed_pilot_ownership_stint_changed')
+    return raw
+  }
   const close = new CloseReleaseReader(apiKey,p.eligibility.organizationId)
   const datePorts = createOwnedSinceRuntime({pool,apiKey,python:config.python,evidenceDirectory:output})
   const clockOptions = async (raw:FirstCallEvidence) => ({pins:await readOwnedSincePins(pool,
@@ -65,7 +74,7 @@ export async function runRecurringPilot(args: string[]) {
     const lead = await close.lead(plan.leadId,['id','organization_id',`custom.${RELEASE_OWNER_FIELD}`,`custom.${RELEASE_BATCH_FIELD}`])
     let eligible = false
     if (lead[`custom.${RELEASE_OWNER_FIELD}`] === plan.originalCloserId) {
-      const raw = await read({organizationId:plan.organizationId,leadId:plan.leadId})
+      const raw = await readPilot(plan.leadId)
       const candidate = planRecurringRelease(raw,p,await clockOptions(raw)).find(r => r.leadId === plan.leadId)
       eligible = !!candidate?.releasePlan && !candidate.gates.length &&
         releaseDigest(candidate.releasePlan.after) === releaseDigest(plan.after)
@@ -103,12 +112,12 @@ export async function runRecurringPilot(args: string[]) {
           } else results.push({leadId,existingState:stored.state,writes:0})
           continue
         }
-        const raw = await read({organizationId:p.eligibility.organizationId,leadId})
+        const raw = await readPilot(leadId)
         const candidate = planRecurringRelease(raw,p,await clockOptions(raw))[0]
         if (values.mode === 'observe') {results.push({storageInstalled:installed,...candidate});continue}
         if (!installed) throw new Error('staging_journal_not_installed')
         const result = await applyRecurringRelease({leadId,policy:p,activation:a,
-          readFresh:() => read({organizationId:p.eligibility.organizationId,leadId}),readClockOptions:clockOptions,
+          readFresh:() => readPilot(leadId),readClockOptions:clockOptions,
           dateActivation:plan => ({...config.date,companyId:p.companyId,organizationId:p.eligibility.organizationId,
             pilotId:plan.pilotId,leadIds:a.leadIds,approvedPlanDigests:[plan.digest]}),datePorts,stagePorts})
         results.push({leadId,...result})

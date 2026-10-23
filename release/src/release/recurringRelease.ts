@@ -15,6 +15,7 @@ export interface RecurringReleasePolicy {
   manualExclusionFieldId: string
   /** Boolean Approved_Release_Exclusion is supported; no invented expiry/extension rules. */
   manualExclusionPolicyReference: string | null
+  maximumOwnershipScanAgeMs: number
   stagingOwnerId: typeof RELEASE_STAGING_OWNER
 }
 export interface RecurringReleaseCandidate {
@@ -40,6 +41,7 @@ export function planRecurringRelease(raw: FirstCallEvidence, policy: RecurringRe
   if (raw.companyId !== policy.companyId || raw.organizationId !== policy.eligibility.organizationId ||
       policy.stagingOwnerId !== RELEASE_STAGING_OWNER || !policy.automationId.trim() ||
       !/^cf_\w+$/.test(policy.manualExclusionFieldId) ||
+      !Number.isSafeInteger(policy.maximumOwnershipScanAgeMs) || policy.maximumOwnershipScanAgeMs < 1 ||
       releaseDigest([...raw.closerIds].sort()) !== releaseDigest([...policy.eligibility.closerIds].sort()))
     throw new Error('recurring_release_scope_mismatch')
   const datePlans = planOwnedSinceUpdates(raw, {pilotId:policy.automationId,pins:options.pins})
@@ -77,6 +79,10 @@ export function planRecurringRelease(raw: FirstCallEvidence, policy: RecurringRe
       exceptionPolicyConfirmed:!!policy.manualExclusionPolicyReference},capturedAt)
     const blocked = new Set(base.blockedReasons.filter(reason => reason !== 'ownership_under_30_days'))
     const unknown = new Set(base.unknownReasons)
+    const scanAt = timestamp((raw as FirstCallEvidence & {ownershipScanAt?:string}).ownershipScanAt)
+    const scanAge = scanAt === null ? NaN : Date.parse(capturedAt)-Date.parse(scanAt)
+    if (!Number.isFinite(scanAge) || scanAge < 0 || scanAge > policy.maximumOwnershipScanAgeMs)
+      unknown.add('ownership_scan_stale_or_unverified')
     // V2 recognizes native declined/in-progress states. Future-date protection above
     // still applies independently of status; unfamiliar states remain unresolved.
     if (row.meetings.every(meeting => firstMeetingStatusKnown(meeting.status))) unknown.delete('unknown_meeting_status')
