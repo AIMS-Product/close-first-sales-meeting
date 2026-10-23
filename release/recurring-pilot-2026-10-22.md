@@ -1,6 +1,17 @@
 # Recurring first-meeting date maintenance and release — bounded pilot candidate
 
-## Status
+## Current rollout
+
+The bounded five-lead production pilot is now deployed and scheduled every 15 minutes.
+One date correction is independently verified; recurring releases remain zero because
+no sample record is eligible yet. Broader rollout and full QA admission remain off.
+See [the production rollout record](recurring-activation-2026-10-22.md) for current
+deployment, schedule, recovery and acceptance evidence.
+
+## Preactivation status (retained historical snapshot)
+
+The following implementation and preparation evidence predates the production rollout
+above; its OFF/uninstalled descriptions refer to that earlier snapshot.
 
 The [3,900-lead initial cleanup](audit/dom-staging-cleanup-execution-2026-10-22.md)
 is complete and independently verified. This document covers the subsequent,

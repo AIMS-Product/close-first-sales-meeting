@@ -1,0 +1,103 @@
+{
+  "verified_on": "2026-10-22",
+  "status": "bounded_five_lead_pilot_live_actual_release_acceptance_pending",
+  "authorization": "Direct user: Ok do 1-3",
+  "runtime_source_revision": "5ae15e6746179f8ec7e32fbb5793b09cdb923eb3",
+  "worker_source_revision": "155d695617a7c73cda3decfa78eec4cf29589340",
+  "tests": {
+    "release": {
+      "passed": 404,
+      "failed": 0,
+      "skipped": 0
+    },
+    "gateway_unchanged_candidate": {
+      "passed": 245,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "release_types": "passed",
+    "release_build": "passed",
+    "runtime_image_build": "passed",
+    "local_postgres_fixture_stopped": true
+  },
+  "production": {
+    "staging_journal_tables_installed": 1,
+    "forced_tenant_rls": true,
+    "runtime_role_limited": true,
+    "worker_deployment_id": "2bd1bb90-5f0e-4355-b368-81b46abcda45",
+    "pilot_service_id": "65aa6834-caaa-436a-9ed3-a4b18809d5a6",
+    "pilot_artifact_id": "9eae4cae-a82e-4fd2-a875-f5ec320cf010",
+    "pilot_image_digest": "sha256:94ad978b79a4e02a54a0aa5864e1ce04f1a3579fa7a36dd00d68837fc1e5113d",
+    "pilot_scope": 5,
+    "date_puts": 1,
+    "date_actions_verified": 1,
+    "unresolved_date_actions": 0,
+    "repeated_date_puts": 0,
+    "release_puts": 0,
+    "qa_admissions": 0,
+    "new_schedules": 1,
+    "cron": "7,22,37,52 * * * *",
+    "restart_policy": "NEVER",
+    "broader_intake": false,
+    "ledger_mutations": 0,
+    "shared_hold_changes": 0,
+    "hot_cron": "17 * * * *"
+  },
+  "cloud_apply_smoke": {
+    "at": "2026-10-23T01:05:20.156Z",
+    "sample": 5,
+    "date_writes": 0,
+    "release_writes": 0,
+    "runtime_errors": 0,
+    "stale_scan_holds": 0
+  },
+  "scheduled_artifact_forced_run": {
+    "at": "2026-10-23T01:12:37.202Z",
+    "sample": 5,
+    "date_writes": 0,
+    "release_writes": 0,
+    "runtime_errors": 0,
+    "stale_scan_holds": 3,
+    "first_natural_timer_run_claimed": false
+  },
+  "remaining": [
+    "Genuine new due release plus independent native/journal/replay proof before wider rollout",
+    "First natural timer completion readback",
+    "All-closer date-maintainer coverage and reviewed wider scope/budgets before broader delegation",
+    "Trusted manual-Lost event adapter before early releases",
+    "Full QA calendar/coverage/shared admission/source and downstream integrations"
+  ],
+  "first_potentially_releasable_at": "2026-10-24T19:00:00Z",
+  "private_evidence": "evidence/recurring-activation-20261022/",
+  "source_files": {
+    "src/release/runRecurringPilot.ts": "6942bf7732b1ad492ff7cf384c2d0d9d43b2e5fc8a890f08a0a9d00245486f10",
+    "src/release/runRecurringJob.ts": "1eb2edb32c8d7ccdd00dd99ae2c218ee0cc4d863df3f0bb8e0aac6bf7297a283",
+    "src/release/ownedSinceProjection.ts": "d28fb2be87318f914bee1b2d42e6cca23828edc4ccd7d15f7255f0499f704ba0",
+    "deploy/Dockerfile": "d00135b74cf9e271429c17bdadc0941c5ffbdef4cc9366a595f91c58e3baca42",
+    "deploy/prepare_context.py": "a9bee1a5fc186796c101e2b697c06d68082527eed0c130d629a67469cb833418",
+    "deploy/reconcile_date.ts": "89276c3afb80ab21c16b0ed64a873a34af391af771eb9d2bc92313a804a21c00",
+    "deploy/configure_pilot.py": "171bb0e1d7e7f51ae05d5b63aaccf08e0827e2ef4884603ffeb5f0d26b62500c",
+    "deploy/read_pilot_events.py": "878a4c7c306b145c2fd47fd385a30d2cb83bfcc156d524556c159001b67d4e5a",
+    "first-call/install_staged_release_schema.py": "447cf147b185fc62a11934cb94f6986f5d252f6873f931df36664032d95c51d5",
+    "package-lock.json": "55d2614d093dd935d07dfc67d8ac989c7bccef82f0d77d74b44c1f2f5e74bd8d"
+  },
+  "report": "recurring-activation-2026-10-22.md",
+  "independent_final_readback": {
+    "captured_at": "2026-10-23T01:15:18.646397+00:00",
+    "native_leads_match": 5,
+    "verified_date_actions": 1,
+    "unresolved_date_actions": 0,
+    "release_actions": 0,
+    "source": "evidence/recurring-activation-20261022/final-native-and-journal-readback.json",
+    "ownership_scan": [
+      {
+        "scanned_through": "2026-10-23 01:14:14.066000+00:00",
+        "age": "0:01:03.618351"
+      }
+    ],
+    "unfinished_worker_queue": 2821,
+    "sql_read_only": true
+  }
+}
