@@ -11,6 +11,7 @@ export interface FirstCallClock extends Omit<LegacyClock, 'version'> {
 }
 type Row = Record<string, unknown>
 const KNOWN_STATUSES = new Set(['upcoming', 'in-progress', 'completed', 'canceled', 'declined-by-lead', 'declined-by-org'])
+export const firstMeetingStatusKnown = (status: unknown) => KNOWN_STATUSES.has(String(status))
 const instant = (value: unknown): number | null => {
   try { return typeof value === 'string' ? Date.parse(utcTimestamp(value)) : null }
   catch { return null }

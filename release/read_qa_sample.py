@@ -22,6 +22,7 @@ FIELDS = {
     'origin': 'cf_FI1V2Zw8M0aoSg7yJKJo0wb8NbRU8LafnkgHrpLcfYA',
     'batch': 'cf_IruzyS5PO4dZsOKGQSYb4r7PhOEpw1C82FN17ZlmkQy',
     'override': 'cf_6PnYz6aaAkLzHMU3Faxz7kFurBEfadqlfGiBgfhjaVC',
+    'exclusion': 'cf_dOgbJRRRYimvIh9POsEsQpGhX7rI3Dm8gz0RheQeL73',
 }
 SQL = '''select o.lead_id,o.owner_id,o.event_id,o.since_at,o.verified_at,
  exists(select 1 from app.close_owner_since_queue q where q.company_id=o.company_id and q.lead_id=o.lead_id

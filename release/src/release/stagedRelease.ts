@@ -5,7 +5,7 @@ export const RELEASE_BATCH_FIELD = 'cf_IruzyS5PO4dZsOKGQSYb4r7PhOEpw1C82FN17Zlmk
 export const RELEASE_STAGING_OWNER = 'user_hqv8aEy844FqW29HDFof8hPyBiJx1XBxaDkdUtqc1Qp'
 export const RELEASE_ORG = 'orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC'
 export interface StagedReleasePlan {
-  version: 'initial_release_dom.v1'
+  version: 'initial_release_dom.v1' | 'recurring_release_dom.v1'
   leadId: string
   organizationId: string
   originalCloserId: string
@@ -24,6 +24,7 @@ export const releaseDigest = (value: unknown) => createHash('sha256').update(JSO
 export function planStagedRelease(input: {
   leadId: string; organizationId: string; originalCloserId: string; originalCloserName: string
   currentBatch: unknown; capturedAt: string; ageEvidenceDigest: string; protectionDigest: string
+  purpose?: 'initial' | 'recurring'
 }): StagedReleasePlan {
   if (input.organizationId !== RELEASE_ORG || !/^lead_\w+$/.test(input.leadId) ||
       !/^user_\w+$/.test(input.originalCloserId) || input.originalCloserId === RELEASE_STAGING_OWNER ||
@@ -38,7 +39,7 @@ export function planStagedRelease(input: {
     throw new Error('existing_release_or_hold_requires_review')
   const tag = `Released - ${input.originalCloserName}`
   const content = {
-    version: 'initial_release_dom.v1' as const,
+    version: (input.purpose === 'recurring' ? 'recurring_release_dom.v1' : 'initial_release_dom.v1') as StagedReleasePlan['version'],
     leadId: input.leadId, organizationId: input.organizationId,
     originalCloserId: input.originalCloserId, originalCloserName: input.originalCloserName, tag,
     before: { [`custom.${RELEASE_OWNER_FIELD}`]: input.originalCloserId, [`custom.${RELEASE_BATCH_FIELD}`]: batch },
@@ -53,8 +54,12 @@ export function assertStagedReleasePlan(plan: StagedReleasePlan) {
   const expected = planStagedRelease({ leadId: plan.leadId, organizationId: plan.organizationId,
     originalCloserId: plan.originalCloserId, originalCloserName: plan.originalCloserName,
     currentBatch: plan.before[`custom.${RELEASE_BATCH_FIELD}`], capturedAt: plan.capturedAt,
-    ageEvidenceDigest: plan.ageEvidenceDigest, protectionDigest: plan.protectionDigest })
-  if (releaseDigest(plan) !== releaseDigest(expected)) throw new Error('staged_release_plan_changed')
+    ageEvidenceDigest: plan.ageEvidenceDigest, protectionDigest: plan.protectionDigest,
+    purpose: plan.version === 'recurring_release_dom.v1' ? 'recurring' : 'initial' })
+  const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) :
+    value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a],[b]) => a.localeCompare(b)).map(([key,v]) => [key,canonical(v)])) : value
+  if (plan.digest !== expected.digest || releaseDigest(canonical(plan)) !== releaseDigest(canonical(expected)))
+    throw new Error('staged_release_plan_changed')
 }
 
 export interface StagedReleasePorts {
@@ -97,6 +102,22 @@ export async function applyStagedRelease(plan: StagedReleasePlan, approvedDigest
       await ports.journal.verified(plan)
       return { writes: 1 }
     } catch (error) { await ports.journal.recovery(plan); throw error }
+  })
+}
+
+/** Resolve an uncertain outcome using current reads only; never PUT or restore an old image. */
+export async function reconcileStagedRelease(plan: StagedReleasePlan, approvedDigest: string | null, ports: StagedReleasePorts) {
+  assertStagedReleasePlan(plan)
+  if (approvedDigest !== plan.digest) throw new Error('exact_staged_release_approval_required')
+  return ports.withFence(plan,async () => {
+    if (!await ports.journal.find(plan)) throw new Error('staging_intent_missing')
+    const fresh = await ports.readFresh(plan)
+    if (fresh.organizationId !== plan.organizationId || fresh.leadId !== plan.leadId ||
+        !fresh.targetMembershipVerified || !fresh.assignersVerified ||
+        Object.entries(plan.after).some(([key,value]) => fresh.fields[key] !== value))
+      throw new Error('staged_release_reconciliation_mismatch')
+    await ports.journal.verified(plan)
+    return {writes:0}
   })
 }
 

@@ -52,11 +52,14 @@ export function createHistoricalOwnedSinceRuntime(input: Parameters<typeof creat
 
 /** Exact-lead native reads using the existing Python runtime, credentials and bounded collector. */
 export function createOwnedSinceRuntime(input: { pool: Pool; apiKey: string; python: string; evidenceDirectory: string }): DateProjectionPorts {
+  return {journal:new PgOwnedSinceJournal(input.pool),writeDate:createOwnedSinceDateWriter(input.apiKey),
+    now:() => new Date().toISOString(),readFresh:createFirstMeetingSourceReader(input)}
+}
+
+export function createFirstMeetingSourceReader(input: {python: string; evidenceDirectory: string}) {
   if (!input.python.endsWith('/.local-automation-venv/bin/python')) throw new Error('existing_python_runtime_required')
   let metadataCacheFrom: string | undefined
-  return { journal: new PgOwnedSinceJournal(input.pool), writeDate: createOwnedSinceDateWriter(input.apiKey),
-    now: () => new Date().toISOString(),
-    async readFresh(plan) {
+  return async (plan: Pick<OwnedSincePlan,'leadId'|'organizationId'>): Promise<FirstCallEvidence> => {
       if (plan.organizationId !== OWNED_SINCE_ORG || !/^lead_\w+$/.test(plan.leadId)) throw new Error('date_read_scope_mismatch')
       const directory = await mkdtemp(join(input.evidenceDirectory, 'owned-since-read-'))
       const output = join(directory, 'capture')
@@ -72,6 +75,5 @@ export function createOwnedSinceRuntime(input: { pool: Pool; apiKey: string; pyt
       // timestamp and source hash. Every lead/calendar/deal/owner read stays live.
       metadataCacheFrom = source
       return raw
-    },
   }
 }
