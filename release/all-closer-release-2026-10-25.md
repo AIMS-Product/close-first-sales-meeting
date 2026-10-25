@@ -1,5 +1,7 @@
 # Eight-closer 30-day release to Dom — October 25, 2026
 
+**Current amendment:** the user removed the per-run release-count cap. The current runtime uses `all_eligible` and checks every qualifying lead in the pass. Per-lead protections and duplicate prevention remain in force. The five-release limits described below are the historical initial activation. See the cap-removal verification at the end.
+
 Authorization: direct user request to get the 30-day release live and only tag and
 assign eligible leads to Dom for now.
 
@@ -89,3 +91,25 @@ activation are verified below.
   establish the verified cutover. Future runs rediscover and recheck remaining leads.
 - Full QA activation remains off. No qualification, education, outcome routing,
   compensation or historical cleanup scope was added.
+
+
+## Current amendment — release-count cap removed
+
+Direct user authorization: no cap is needed; eligible release volumes are expected
+ to be small. The runtime now requires `releaseScope: all_eligible`; the former
+`maximumReleasesPerRun` configuration field is removed. The coordinator has no
+count-based early exit, and its journal uses an explicit null release budget.
+Per-lead journal uniqueness, original-closer capture, shared/owner fences, fresh
+meeting/deal/ownership checks and stop-on-uncertain-write behavior are preserved.
+No migration, credential change or historical eligibility expansion was needed.
+
+Verification: 469 tests passed; type checking/build passed. A unit pass processed
+all 12 eligible leads; PostgreSQL verified eight unique releases in one run with
+zero duplicate writes on replay. Existing legacy bounded-pilot checks still pass.
+The new image observed all eight closers (1,291 leads; 51 eligible) with zero writes
+and `releaseScope: all_eligible`. Final scheduled deployment
+`9087841a-2fae-4329-82ee-571ed8f3fde2` is SUCCESS and matches that observed image,
+`sha256:7cfc04ef3ff1421f029614705f6572781d89927e5e8a9612e14706fbe7587547`.
+Native configuration confirms apply mode, all eight closers, no release-count cap
+and the unchanged `7,22,37,52 * * * *` schedule. A first natural uncapped completion
+is not claimed here. Evidence: `evidence/all-closer-release-no-cap-20261025/`.

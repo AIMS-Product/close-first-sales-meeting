@@ -77,7 +77,7 @@
   ],
   "last_completed_milestone": 1,
   "next_milestone": 2,
-  "execution_checkpoint": "All-eight-closer recurring 30-day releases to Dom are live every 15 minutes with at most five owner/tag updates per pass. Seven live transfers independently verified; zero unresolved. Ownership worker recovered from a rate-limit outage and now processes five leads per batch with continued restart recovery. Full QA admission remains off; milestone 2 active.",
+  "execution_checkpoint": "All-eight-closer recurring 30-day releases to Dom are live every 15 minutes with no per-run release-count cap. Each pass evaluates all eligible leads through the existing fresh checks and durable duplicate protection. The original activation verified seven transfers; cap removal passed 469 tests and a full cloud observation. Full QA admission remains off; milestone 2 active.",
   "v1_scope": {
     "primary_steps": [
       "First scheduled closer-call Owned Since date",
@@ -445,7 +445,7 @@
     },
     "all_closer_dom_release": {
       "status": "live_independently_verified",
-      "source_revision": "27c1b6ddd6743532b2fc723adf34fedd1609e10e",
+      "source_revision": "fdfc6af5",
       "closers": 8,
       "target_owner": "Dom Ellis",
       "tag_format": "Released - [Original Closer Name]",
@@ -453,13 +453,12 @@
         "Lead Owner",
         "Lead Batch"
       ],
-      "maximum_releases_per_run": 5,
+      "maximum_releases_per_run": null,
       "cron": "7,22,37,52 * * * *",
       "service_id": "65aa6834-caaa-436a-9ed3-a4b18809d5a6",
-      "deployment_id": "e0a11283-73b2-44b1-8172-7eb26ebacab7",
-      "image": "sha256:40324a35469d927204e6f3e77b1130617d7fec2df668e0247f522acb41e8de4e",
+      "deployment_id": "9087841a-2fae-4329-82ee-571ed8f3fde2",
+      "image": "sha256:7cfc04ef3ff1421f029614705f6572781d89927e5e8a9612e14706fbe7587547",
       "initial_preview_eligible": 62,
-      "verified_releases": 7,
       "unresolved": 0,
       "date_writes": 0,
       "activation": true,
@@ -467,7 +466,12 @@
       "new_release_cutoff": "2026-10-23T00:49:21Z",
       "natural_scheduled_completion_claimed": false,
       "report": "all-closer-release-2026-10-25.md",
-      "validation": "evidence/all-closer-release-20261025/validation.json"
+      "validation": "evidence/all-closer-release-20261025/validation.json",
+      "release_scope": "all_eligible",
+      "count_cap_removed_on": "2026-10-25",
+      "count_cap_removal_authorization": "Direct user: we do not need a cap",
+      "count_cap_removal_validation": "evidence/all-closer-release-no-cap-20261025/validation.json",
+      "initial_activation_verified_releases": 7
     }
   },
   "pending_requirement_amendment": {
