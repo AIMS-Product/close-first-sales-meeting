@@ -38,11 +38,12 @@ export async function stagedReleaseStoragePreflight(pool: Pool, companyId: strin
 export class PgStagedReleaseJournal {
   private readonly context = new AsyncLocalStorage<PoolClient>()
   constructor(private readonly pool: Pool, private readonly configuration: {
-    companyId: string; organizationId: string; automationId: string; approvalReference: string; maximumReleases: number
+    companyId: string; organizationId: string; automationId: string; approvalReference: string; maximumReleases: number | null
   }) {
     if (!/^[a-f\d-]{36}$/i.test(configuration.companyId) || !/^orga_\w+$/.test(configuration.organizationId) ||
         !configuration.automationId.trim() || !configuration.approvalReference.trim() ||
-        !Number.isInteger(configuration.maximumReleases) || configuration.maximumReleases < 1 || configuration.maximumReleases > 5)
+        (configuration.maximumReleases !== null && (!Number.isInteger(configuration.maximumReleases) ||
+          configuration.maximumReleases < 1 || configuration.maximumReleases > 5)))
       throw new Error('bounded_staging_journal_configuration_required')
   }
   private client() {
@@ -100,10 +101,12 @@ export class PgStagedReleaseJournal {
   async begin(plan: StagedReleasePlan) {
     const client = this.client()
     await this.sharedProtection(client,plan)
-    const count = await client.query(`select count(*)::int as total from crm_release.staged_release_action
-      where company_id=$1 and organization_id=$2 and automation_id=$3`,
-      [this.configuration.companyId,plan.organizationId,this.configuration.automationId])
-    if (count.rows[0].total >= this.configuration.maximumReleases) throw new Error('staging_pilot_budget_exhausted')
+    if (this.configuration.maximumReleases !== null) {
+      const count = await client.query(`select count(*)::int as total from crm_release.staged_release_action
+        where company_id=$1 and organization_id=$2 and automation_id=$3`,
+        [this.configuration.companyId,plan.organizationId,this.configuration.automationId])
+      if (count.rows[0].total >= this.configuration.maximumReleases) throw new Error('staging_pilot_budget_exhausted')
+    }
     // Autocommit under session locks makes the original closer durable before PUT.
     await client.query(`insert into crm_release.staged_release_action
       (company_id,organization_id,lead_id,plan_digest,automation_id,original_closer_id,plan,approval_reference,state)

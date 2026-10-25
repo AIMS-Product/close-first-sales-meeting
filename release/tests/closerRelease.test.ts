@@ -11,7 +11,7 @@ function harness(count=12){
     row.meetings[0].starts_at='2026-09-21T18:00:00Z'
     row.lead['custom.cf_since']='2026-09-21T18:00:00Z';row.fresh={...row.lead}
   }
-  const c:CloserReleaseConfiguration={policy:cohortPolicy(raw),python:'/fixture/.local-automation-venv/bin/python',maximumReleasesPerRun:5,
+  const c:CloserReleaseConfiguration={policy:cohortPolicy(raw),python:'/fixture/.local-automation-venv/bin/python',releaseScope:'all_eligible',
     activation:{enabled:true,approvalReference:'fixture release approval',configurationDigest:'',ownershipWorkerReceipt:'fixture worker',stagingStorageReceipt:'fixture storage'}}
   c.activation.configurationDigest=closerReleaseConfigurationDigest(c)
   const states=new Map<string,'intent'|'verified'|'recovery'>(),plans=new Map<string,StagedReleasePlan>()
@@ -40,12 +40,10 @@ describe('recurring eight-closer Dom release',()=>{
     expect(result.preview.summary).toMatchObject({evaluated:24,recurringReleaseProposals:24})
     expect(h.ports.readFresh).not.toHaveBeenCalled();expect(h.write).not.toHaveBeenCalled()
   })
-  it('writes only owner/tag for five leads per run, then progresses beyond the former lifetime limit',async()=>{
+  it('processes every eligible lead in one run, preserving fields and duplicate protection',async()=>{
     const h=harness(12),before=structuredClone(h.raw.rows.map(row=>row.lead))
-    for(let run=0;run<3;run++){
-      const r=await releaseCloserCohort({...h,configuration:h.c,mode:'apply'})
-      expect(r).toMatchObject({releaseWrites:run===2?2:5,releaseWriteAttempts:run===2?2:5,dateWrites:0,stopped:false})
-    }
+    const r=await releaseCloserCohort({...h,configuration:h.c,mode:'apply'})
+    expect(r).toMatchObject({releaseWrites:12,releaseWriteAttempts:12,dateWrites:0,stopped:false})
     expect(h.write).toHaveBeenCalledTimes(12)
     for(const [i,row] of h.raw.rows.entries()){
       expect(row.lead['custom.cf_owner']).toBe(RELEASE_STAGING_OWNER)
@@ -95,10 +93,10 @@ describe('recurring eight-closer Dom release',()=>{
     expect([...h.states.values()]).toEqual(['recovery']);expect([...h.plans.values()][0].originalCloserName).toBeTruthy()
     expect(h.write).toHaveBeenCalledOnce()
   })
-  it.each(['disabled','budget','digest','worker','storage','freshness'])('rejects %s before writes',async kind=>{
+  it.each(['disabled','scope','digest','worker','storage','freshness'])('rejects %s before writes',async kind=>{
     const h=harness()
     if(kind==='disabled')h.c.activation.enabled=false
-    if(kind==='budget')h.c.maximumReleasesPerRun=6
+    if(kind==='scope')Object.assign(h.c,{releaseScope:undefined,maximumReleasesPerRun:5})
     if(kind==='worker')h.c.activation.ownershipWorkerReceipt=null
     if(kind==='storage')h.c.activation.stagingStorageReceipt=null
     if(kind==='freshness')h.c.policy.release.maximumOwnershipScanAgeMs=86400000

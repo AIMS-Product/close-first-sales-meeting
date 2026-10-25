@@ -7,19 +7,19 @@ import type {FirstCallPins} from './ownedSinceProjection.js'
 export interface CloserReleaseConfiguration {
   policy:CloserMaintenancePolicy
   python:string
-  maximumReleasesPerRun:number
+  releaseScope:'all_eligible'
   activation:{enabled:boolean;approvalReference:string|null;configurationDigest:string;
     ownershipWorkerReceipt:string|null;stagingStorageReceipt:string|null}
 }
 export const closerReleaseConfigurationDigest=(c:CloserReleaseConfiguration)=>releaseDigest({
-  policy:c.policy,python:c.python,maximumReleasesPerRun:c.maximumReleasesPerRun,
+  policy:c.policy,python:c.python,releaseScope:c.releaseScope,
   ownershipWorkerReceipt:c.activation.ownershipWorkerReceipt,stagingStorageReceipt:c.activation.stagingStorageReceipt,
 })
 export function validateCloserReleaseConfiguration(c:CloserReleaseConfiguration,mode:string){
   assertCloserMaintenancePolicy(c.policy)
   if(!['observe','apply'].includes(mode)||!c.python?.endsWith('/.local-automation-venv/bin/python')||
     c.activation?.configurationDigest!==closerReleaseConfigurationDigest(c)||
-    !Number.isInteger(c.maximumReleasesPerRun)||c.maximumReleasesPerRun<1||c.maximumReleasesPerRun>5||
+    c.releaseScope!=='all_eligible'||
     c.policy.release.maximumOwnershipScanAgeMs!==120000||!c.policy.release.eligibility.pilotCutoff||
     !c.policy.release.manualExclusionPolicyReference)
     throw new Error('closer_release_configuration_invalid')
@@ -52,7 +52,6 @@ export async function releaseCloserCohort(input:{raw:CloserCohortEvidence;config
   const candidates=preview.candidates.filter(row=>row.releasePlan&&row.release.trigger==='ownership_30_days')
     .sort((a,b)=>(a.release.triggerAt??'').localeCompare(b.release.triggerAt??'')||a.leadId.localeCompare(b.leadId))
   for(const selected of candidates){
-    if(releaseWriteAttempts>=c.maximumReleasesPerRun)break
     let attempts=0
     try{
       await input.ports.assertSettled(selected.leadId)

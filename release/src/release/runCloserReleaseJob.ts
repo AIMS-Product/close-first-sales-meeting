@@ -53,10 +53,10 @@ export async function runCloserReleaseJob(env:NodeJS.ProcessEnv=process.env){
       }
     }finally{try{await client.query('rollback')}finally{client.release()}}
   }
-  // A fresh run gets five durable admissions; the journal's lead key still prevents any lifetime duplicate.
+  // Process all eligible leads; the journal's lead key still prevents any lifetime duplicate.
   const journal=new PgStagedReleaseJournal(pool,{companyId:policy.companyId,organizationId,
     automationId:policy.automationId+':'+randomUUID(),approvalReference:c.activation.approvalReference??'observe',
-    maximumReleases:c.maximumReleasesPerRun})
+    maximumReleases:null})
   try{
     if(mode==='apply'&&!(await stagedReleaseStoragePreflight(pool,policy.companyId,organizationId)).ready)
       throw new Error('closer_release_storage_not_ready')
@@ -86,7 +86,7 @@ export async function runCloserReleaseJob(env:NodeJS.ProcessEnv=process.env){
       },createStagedReleaseWriter(apiKey)),
     },record:row=>appendFile(join(out,'execution.jsonl'),JSON.stringify(row)+'\n',{mode:0o600})})
     await writeFile(join(out,'result.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600})
-    const summary={event:'closer_release_completed',mode,at:new Date().toISOString(),configurationDigest:c.activation.configurationDigest,
+    const summary={event:'closer_release_completed',mode,at:new Date().toISOString(),configurationDigest:c.activation.configurationDigest,releaseScope:c.releaseScope,
       summary:result.preview.summary,releaseWrites:result.releaseWrites,releaseWriteAttempts:result.releaseWriteAttempts,
       dateWrites:0,stopped:result.stopped,results:result.results}
     console.log(JSON.stringify(summary))

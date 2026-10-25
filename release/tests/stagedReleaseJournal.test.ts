@@ -81,6 +81,18 @@ describe('durable PostgreSQL temporary staging journal', () => {
     await expect(applyStagedRelease(changed,changed.digest,h.ports)).rejects.toThrow('prior_staging_plan_requires_reconciliation')
     expect(other.write).not.toHaveBeenCalled()
   })
+  it('supports all eligible releases in one run while retaining durable original closers and replay protection', async () => {
+    const journal=new PgStagedReleaseJournal(pool,{...configuration,maximumReleases:null})
+    for(let i=0;i<8;i++){
+      const h=setup(plan('lead_uncapped'+i)),ports=journal.ports(async()=>h.fresh,h.write)
+      expect(await applyStagedRelease(h.p,h.p.digest,ports)).toEqual({writes:1})
+      expect(await applyStagedRelease(h.p,h.p.digest,ports)).toEqual({writes:0})
+      expect(h.write).toHaveBeenCalledOnce()
+    }
+    const rows=(await pool.query('select state,original_closer_id from crm_release.staged_release_action')).rows
+    expect(rows).toHaveLength(8)
+    expect(rows.every(r=>r.state==='verified'&&r.original_closer_id==='user_closer')).toBe(true)
+  })
   it('installs only the mutable journal with forced tenant RLS in the local fixture', async () => {
     const row=(await pool.query("select relrowsecurity,relforcerowsecurity from pg_class where oid=to_regclass('crm_release.staged_release_action')")).rows[0]
     expect(row).toEqual({relrowsecurity:true,relforcerowsecurity:true})
