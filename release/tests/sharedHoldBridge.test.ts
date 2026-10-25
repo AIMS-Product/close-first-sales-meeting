@@ -64,13 +64,13 @@ def store():
 m.configured_store=store
 writes=[]
 class Response:
- def json(self):return {'id':'lead_one','custom.'+m.BATCH:'original [STL1 lane1_release permanent]'}
+ def json(self):return {'id':'lead_one','organization_id':'${proposal.organizationId}','custom.'+m.BATCH:'original [STL1 lane1_release permanent]'}
 def request(method,url,**kwargs):
  if method=='PUT':writes.append(kwargs)
  return Response()
 try:m.guard_request(request)('PUT','https://api.close.com/api/v1/lead/lead_one/',json={'status_id':'lost'})
 except RuntimeError:print(json.dumps({'blocked':True,'writes':len(writes)}))`, config.modulePath, config.localTestSocket!], { timeout: 10000 })
-      contender.then(() => { contenderFinished = true })
+      contender.then(() => { contenderFinished = true }, () => { contenderFinished = true })
       await new Promise(resolve => setTimeout(resolve, 150))
       expect(contenderFinished).toBe(false)
     })

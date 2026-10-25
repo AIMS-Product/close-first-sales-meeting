@@ -39,6 +39,18 @@ describe('durable PostgreSQL temporary staging journal', () => {
     expect(await reconcileStagedRelease(stored,stored.digest,h.ports)).toEqual({writes:0})
     expect(h.write).toHaveBeenCalledOnce()
   })
+  it('starts a fresh bounded run without resetting lifetime duplicate protection', async () => {
+    const first=setup(plan('lead_first'))
+    await applyStagedRelease(first.p,first.p.digest,first.ports)
+    const second=setup(plan('lead_second'))
+    const nextJournal=new PgStagedReleaseJournal(pool,{...configuration,automationId:'recurring-local-next-run'})
+    const nextPorts=nextJournal.ports(async()=>second.fresh,second.write)
+    expect(await applyStagedRelease(second.p,second.p.digest,nextPorts)).toEqual({writes:1})
+    const replayPorts=nextJournal.ports(async()=>first.fresh,first.write)
+    expect(await applyStagedRelease(first.p,first.p.digest,replayPorts)).toEqual({writes:0})
+    expect(first.write).toHaveBeenCalledOnce();expect(second.write).toHaveBeenCalledOnce()
+    expect((await pool.query('select count(*)::int as total from crm_release.staged_release_action')).rows[0].total).toBe(2)
+  })
   it('serializes competing attempts through the common tenant and owner-worker fences', async () => {
     const h=setup();h.write.mockImplementationOnce(async p => {await new Promise(r => setTimeout(r,30));h.fresh.fields={...p.after}})
     const results=await Promise.allSettled([applyStagedRelease(h.p,h.p.digest,h.ports),applyStagedRelease(h.p,h.p.digest,h.ports)])
