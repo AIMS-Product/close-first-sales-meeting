@@ -59,6 +59,7 @@ DEEP_NURTURE_MONTHS = 6     # active -> deep (months, not days — see within())
 
 # --- fields we write --------------------------------------------------------
 F_STATE = "cf_hKcyx4tQSMvHd7llfLX363bx3LGXMxVEmFHEtjpR5C2"   # Recapture State
+QA_TRIAGE_STATE = "QA Triage"  # Manual hold except terminal no-show/cancellation outcomes.
 F_ENTRY = "cf_FI1V2Zw8M0aoSg7yJKJo0wb8NbRU8LafnkgHrpLcfYA"   # Entry Source
 F_TEAM = "cf_3SkrryGiRGT83UHgsBOXpUYbVSyc9RmKKfmKY1uWWib"    # Owner Team
 F_ANGLE = "cf_6jVIeFyPI8qeQbZSo3ZoaKpjeeLD7du6k2nec8tNPZi"   # Objection Angle
@@ -132,6 +133,7 @@ S_DQ = "stat_p3oblSTnbsyDAw4rWqZDePGYMOlKBgV2FjbqIMDrfvF"
 S_OUTSIDE_US = "stat_YV4ZngDB4IGjLjlOf0YTFEWuKZJ6fhNxVkzQkvKYfdB"
 
 SUPPRESS_STATUSES = [S_WON, S_DNC, S_DQ, S_OUTSIDE_US]
+QA_TRIAGE_RELEASE_STATUSES = {S_NOSHOW, S_CANCELED}
 
 # --- Lane 1 protection ------------------------------------------------------
 # Opportunity statuses that mean a closer is genuinely working the deal.
@@ -412,6 +414,17 @@ def not_excluded_business_line(excluded=None):
     ]}
 
 
+def not_qa_triage():
+    """Null-safe exclusion for leads manually held for QA triage."""
+    field = {"type": "custom_field", "custom_field_id": F_STATE}
+    return {"negate": False, "type": "or", "queries": [
+        {"type": "field_condition", "negate": True,
+         "field": field, "condition": {"type": "exists"}},
+        {"type": "field_condition", "negate": True,
+         "field": field, "condition": {"type": "term", "values": [QA_TRIAGE_STATE]}},
+    ]}
+
+
 def any_inbound(days):
     """A fresh hand-raise: they contacted US, by any channel."""
     return {"negate": False, "type": "or",
@@ -651,6 +664,85 @@ def _near_duplicates(counter):
                 out.append((vs[i], vs[i + 1]))
     return out
 
+
+def qa_triage_terminal_plan():
+    """Return QA Triage no-show/cancellation leads and their Lane 2 states.
+
+    This narrow query is independent of the full-book search so terminal QA
+    leads remain discoverable even when a busy creation month reaches Close's
+    result cap.
+    """
+    terminal_statuses = sorted(QA_TRIAGE_RELEASE_STATUSES)
+    status_q = status_in(terminal_statuses)
+    state_q = {"type": "field_condition", "negate": False,
+               "field": {"type": "custom_field", "custom_field_id": F_STATE},
+               "condition": {"type": "term", "values": [QA_TRIAGE_STATE]}}
+    candidates = search(
+        _wrap(status_q, state_q),
+        fields=["id", "display_name", "status_id", f"custom.{F_STATE}",
+                f"custom.{F_OWNER}", f"custom.{F_OVERRIDE}"])
+    if len(candidates) >= SKIP_CAP:
+        raise CloseError("QA Triage terminal query reached Close's result cap; refusing an incomplete release")
+
+    releasable = [lead for lead in candidates if cf(lead, F_OVERRIDE) != "Yes"]
+    state_of = {}
+    for _label, state, query in BUCKETS:
+        scoped = add_condition(add_condition(query, status_q), state_q)
+        ids = {lead["id"] for lead in search(scoped, fields=["id"], limit=SKIP_CAP)}
+        for lead_id in ids - set(state_of):
+            state_of[lead_id] = state
+    for lead in releasable:
+        state_of.setdefault(lead["id"], FALLTHROUGH)
+        # Terminal QA outcomes must enter Lane 2's assignable queue even when
+        # the normal booking protection would mark them as Booked.
+        if state_of[lead["id"]] == "Booked":
+            state_of[lead["id"]] = "Active-Nurture"
+    return candidates, releasable, state_of
+
+
+def reconcile_qa_triage_terminal(*, apply=False, max_writes=None):
+    """Release terminal outcomes from QA Triage to the normal Lane 2 assigner."""
+    candidates, releasable, state_of = qa_triage_terminal_plan()
+    print(f"QA Triage terminal candidates: {len(candidates):,}")
+    print(f"Released to Lane 2: {len(releasable):,} (manual overrides skipped: {len(candidates)-len(releasable):,})")
+    print("  By status:")
+    for status_id, count in Counter(lead["status_id"] for lead in releasable).items():
+        label = "No Show" if status_id == S_NOSHOW else "Canceled"
+        print(f"    {label:<10} {count:>6,}")
+    print("  By Recapture State:")
+    for state, count in Counter(state_of[lead["id"]] for lead in releasable).items():
+        print(f"    {state:<16} {count:>6,}")
+
+    changes = []
+    for lead in releasable:
+        payload = {f"custom.{F_STATE}": state_of[lead["id"]]}
+        if cf(lead, F_OWNER):
+            payload[f"custom.{F_OWNER}"] = None
+        if cf(lead, F_STATE) != state_of[lead["id"]] or f"custom.{F_OWNER}" in payload:
+            changes.append((lead, payload))
+    if max_writes is not None:
+        changes = changes[:max_writes]
+        print(f"Capped to {len(changes):,} writes for this run.")
+    print(f"Changes to apply: {len(changes):,}")
+    if not apply:
+        print("DRY RUN — nothing written.")
+        return 0
+
+    def _write(item):
+        lead, payload = item
+        try:
+            _req("PUT", f"{BASE}/lead/{lead['id']}/", json=payload)
+            return None
+        except Exception as exc:
+            return str(exc)
+
+    with ThreadPoolExecutor(max_workers=WRITE_WORKERS) as executor:
+        errors = [err for err in executor.map(_write, changes) if err]
+    print(f"Applied {len(changes)-len(errors):,}/{len(changes):,} QA Triage releases.")
+    if errors:
+        raise CloseError(f"{len(errors):,} QA Triage release write(s) failed")
+    return len(changes)
+
 # ============================================================================
 # derivation
 # ============================================================================
@@ -727,6 +819,8 @@ def main():
                     help="cap writes this run; re-run to continue (idempotent)")
     ap.add_argument("--emit-views", action="store_true",
                     help="print each bucket's query JSON (paste into a smart view) and exit")
+    ap.add_argument("--qa-triage-terminal-only", action="store_true",
+                    help="reconcile only QA Triage no-show/cancellation leads")
     args = ap.parse_args()
 
     if args.emit_views:
@@ -735,6 +829,14 @@ def main():
             print(json.dumps({"query": q, "results_limit": None, "sort": []}, indent=1))
         print(f"\n===== {FALLTHROUGH} =====\n(fallthrough — everything not matched above)")
         return
+
+    qa_writes = reconcile_qa_triage_terminal(apply=args.apply, max_writes=args.max_writes)
+    if args.qa_triage_terminal_only:
+        return
+    if args.apply and args.max_writes:
+        args.max_writes = max(0, args.max_writes - qa_writes)
+        if args.max_writes == 0:
+            return
 
     read_fields = ["id", "display_name", "status_id",
                    f"custom.{F_OWNER}", f"custom.{F_HANDRAISER}", f"custom.{F_FUNNEL}",
@@ -758,7 +860,15 @@ def main():
         print("  (sample run — bucket queries un-partitioned, counts are indicative only)\n",
               file=sys.stderr)
 
-    state_of, claimed, failed = {}, set(), []
+    qa_triage_ids = {
+        lid for lid, lead in by_id.items()
+        if (cf(lead, F_STATE) == QA_TRIAGE_STATE
+            and (lead.get("status_id") not in QA_TRIAGE_RELEASE_STATUSES
+                 or cf(lead, F_OVERRIDE) == "Yes"))
+    }
+    state_of, claimed, failed = {
+        lid: QA_TRIAGE_STATE for lid in qa_triage_ids
+    }, set(), []
     print("Resolving buckets...", file=sys.stderr)
     for label, state, q in BUCKETS:
         try:
@@ -769,7 +879,7 @@ def main():
             failed.append(label)
             print(f"  {label:<20}   QUERY FAILED\n{e}\n", file=sys.stderr)
             continue
-        fresh = (ids & set(by_id)) - claimed
+        fresh = (ids & set(by_id)) - claimed - qa_triage_ids
         for i in fresh:
             state_of[i] = state
         claimed |= fresh
@@ -793,7 +903,7 @@ def main():
 
     # --- diff ---
     changes = defaultdict(dict)
-    counts, skipped_override = Counter(), 0
+    counts, skipped_override, qa_release_count = Counter(), 0, 0
     for lid, lead in by_id.items():
         desired = {
             F_STATE: state_of[lid],
@@ -813,10 +923,26 @@ def main():
             desired.pop(F_SALESLANE, None)
             skipped_override += 1
 
+        # No-shows and cancellations leave QA Triage and return to the Lane 2
+        # pool. Clear the QA owner's assignment so the regular Lane 2 assigner
+        # can distribute the lead on its next run. A manual reassignment
+        # override remains authoritative.
+        release_from_qa = (
+            cf(lead, F_STATE) == QA_TRIAGE_STATE
+            and lead.get("status_id") in QA_TRIAGE_RELEASE_STATUSES
+            and cf(lead, F_OVERRIDE) != "Yes"
+        )
+        if release_from_qa:
+            desired[F_OWNER] = None
+            qa_release_count += 1
+
         for fid, want in desired.items():
-            if want is None:
+            if want is None and fid != F_OWNER:
                 continue
             have = cf(lead, fid)
+            if (fid == F_STATE and have == QA_TRIAGE_STATE
+                    and not release_from_qa):
+                continue                        # manual hold: never overwrite QA Triage
             if want == "None" and not have and fid == F_TEAM:
                 continue                        # don't churn empties
             if have != want:
@@ -824,12 +950,14 @@ def main():
                 counts[fid] += 1
 
     # --- report ---
-    label = {F_STATE: "Recapture State", F_TEAM: "Owner Team", F_ENTRY: "Entry Source",
+    label = {F_STATE: "Recapture State", F_OWNER: "Lead Owner",
+             F_TEAM: "Owner Team", F_ENTRY: "Entry Source",
              F_ANGLE: "Objection Angle", F_EVERCALL: "Ever Had Call",
              F_SALESLANE: "Sales Team Lane", F_RESOURCE: "Resource Tag (seed)"}
     print("=" * 60)
     print(f"{len(changes):,} leads need updates")
     print("=" * 60)
+    print(f"QA Triage no-show/cancellation releases to Lane 2: {qa_release_count:,}")
     for fid, n in counts.most_common():
         print(f"  {label.get(fid, fid):<18} {n:>7,}")
     print(f"\nRecapture State distribution:")
