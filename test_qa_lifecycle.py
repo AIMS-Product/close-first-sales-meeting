@@ -236,15 +236,28 @@ class QaWindowTests(unittest.TestCase):
         value = qa_snapshot(); value['lead'][f'custom.{policy.QA_ASSIGNED}'] = None
         self.assertEqual(exit_plan(value)['changes'], {})
 
-    def test_fresh_backlog_window_is_exact_cohort_and_preserves_prior_dispositions(self):
+    def test_fresh_backlog_window_requires_verified_no_prior_work(self):
         value = qa_snapshot(); value['lead'][f'custom.{BATCH_FIELD}'] = 'Released - Original Closer'
-        value['lead'][f'custom.{policy.QA_CONTACTED}'] = 'Yes'
-        value['lead'][f'custom.{policy.QA_OUTCOME}'] = 'Education'
-        result = policy.plan_backlog_window(value, backlog_lead_ids=['lead_one'], launched_at=NOW.isoformat())
+        value['prior_qa_work_verified'] = True; value['prior_qa_work'] = True
+        result = policy.plan_backlog_window(value, backlog_lead_ids=['lead_one'], launched_at=NOW.isoformat(), suppressed_statuses=PROTECTED)
+        self.assertEqual(result['reason'], 'backlog_prior_qa_history_requires_review')
+        self.assertEqual(result['changes'], {})
+        value['prior_qa_work'] = False
+        result = policy.plan_backlog_window(value, backlog_lead_ids=['lead_one'], launched_at=NOW.isoformat(), suppressed_statuses=PROTECTED)
         self.assertEqual(set(result['changes']), {f'custom.{policy.QA_ASSIGNED}', f'custom.{BATCH_FIELD}'})
         value['lead'].update(result['changes'])
-        self.assertEqual(policy.plan_backlog_window(value, backlog_lead_ids=['lead_one'], launched_at=NOW.isoformat())['changes'], {})
-        self.assertEqual(policy.plan_backlog_window(value, backlog_lead_ids=[], launched_at=NOW.isoformat())['changes'], {})
+        self.assertEqual(policy.plan_backlog_window(value, backlog_lead_ids=['lead_one'], launched_at=NOW.isoformat(), suppressed_statuses=PROTECTED)['changes'], {})
+        self.assertEqual(policy.plan_backlog_window(value, backlog_lead_ids=[], launched_at=NOW.isoformat(), suppressed_statuses=PROTECTED)['changes'], {})
+
+    def test_unqualified_lead_is_excluded_and_existing_qa_owner_is_suppressed(self):
+        lead = snapshot()
+        lead['lead'][f'custom.{policy.QUALIFIED_OPP}'] = 'No'
+        self.assertEqual(lost_plan(lead)['reason'], 'qualified_opportunity_no')
+        qa = qa_snapshot(); qa['lead'][f'custom.{policy.QUALIFIED_OPP}'] = 'No'
+        result = exit_plan(qa)
+        self.assertEqual(result['reason'], 'qualified_opportunity_no')
+        self.assertEqual(result['changes'][f'custom.{STATE_FIELD}'], 'Suppressed')
+        self.assertIsNone(result['changes'][f'custom.{OWNER_FIELD}'])
 
     def test_clean_slate_applies_only_to_verified_new_booking_after_admission(self):
         value = qa_snapshot(); meeting = {'id': 'acti_rebook', 'lead_id': 'lead_one',

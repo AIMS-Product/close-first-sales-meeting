@@ -14,7 +14,7 @@ import requests
 
 from close_status_policy import COMPANY, ORG
 from qa_lifecycle_policy import POLICY_VERSION
-from qa_identity import QA_SLACK_ID, LEGACY_QA_SLACK_ID
+from qa_identity import QA_SLACK_ID, LEGACY_QA_SLACK_ID, QA_SLACK_RECIPIENT_IDS
 
 PREFIX = 'qa-slack-completion-v1|'
 QA_LIST_URL = 'https://app.close.com/leads/save_im68DOFza11Qjg23wGV93WdyoyUdmirUeckrrwH6Yh1/'
@@ -71,7 +71,7 @@ def message(record):
     noun, verb = ('lead', 'was') if count == 1 else ('leads', 'were')
     # Old pending completions retain their original recipient.
     recipient = record.get('recipient_slack_id', LEGACY_QA_SLACK_ID)
-    if recipient not in (QA_SLACK_ID, LEGACY_QA_SLACK_ID):
+    if recipient not in QA_SLACK_RECIPIENT_IDS:
         raise ValueError('qa_slack_recipient_invalid')
     return (f'<@{recipient}> *QA automation completed*\n'
             f'*{count} new {noun}* {verb} added to your QA list.\n'

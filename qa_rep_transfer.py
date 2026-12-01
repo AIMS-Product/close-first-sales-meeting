@@ -1,8 +1,8 @@
 """Owner-only QA staffing transfer; no new admission or changes to earned credit."""
-from qa_identity import QA_REP_ID, LEGACY_QA_REP_ID
+from qa_identity import QA_REP_ID, TARA_QA_REP_ID
 from route_released_leads import ORGANIZATION_ID, OWNER_FIELD, STATE_FIELD, custom
 
-TRANSFER_POLICY = 'qa-rep-handoff-tara-20261116-v1'
+TRANSFER_POLICY = 'qa-rep-handoff-esther-20261201-v1'
 OWNER_SINCE_FIELD = 'cf_2tuoNM0K9ND9na49hMsj02KI7732MuKSiFX2thJuIgU'
 OWNERSHIP_FIELDS = frozenset((OWNER_FIELD, 'Lead Owner', OWNER_SINCE_FIELD, 'Current Owner Since'))
 
@@ -21,7 +21,7 @@ def preserved_fields(lead):
 
 def transfer_changes(lead):
     if (lead.get('organization_id') != ORGANIZATION_ID
-            or custom(lead, OWNER_FIELD) != LEGACY_QA_REP_ID
+            or custom(lead, OWNER_FIELD) != TARA_QA_REP_ID
             or custom(lead, STATE_FIELD) != 'QA Triage'):
         raise ValueError('not_current_legacy_qa')
     return {f'custom.{OWNER_FIELD}': QA_REP_ID}

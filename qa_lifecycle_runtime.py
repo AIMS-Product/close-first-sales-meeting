@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import requests
 
-from qa_lifecycle_policy import (ALLOWED_LOST_REASONS, EXCLUSION, LOST_REASON,
+from qa_lifecycle_policy import (ALLOWED_LOST_REASONS, EXCLUSION, LOST_REASON, QUALIFIED_OPP,
     LEGACY_DNC, POLICY_VERSION, QA_ASSIGNED, QA_CONTACTED, QA_OUTCOME, QA_OUTCOMES,
     admission_changes, plan_backlog_window, plan_lost_admission, plan_qa_exit,
     held, qa_deadline, qa_field_time, possible_call_connection)
@@ -204,19 +204,14 @@ class QaLifecycleReader(HandoffReader):
             raise RuntimeError('qa_lead_scope_mismatch')
         now = self.clock()
         batch = str(custom(before, BATCH_FIELD) or '')
-        if (custom(before, OWNER_FIELD) in QA_ACTOR_IDS and custom(before, STATE_FIELD) == 'QA Triage'
-                and lead_id in self.config['backlog_lead_ids'] and '[QA2 ' not in batch):
-            # Starting an explicitly approved backlog window changes only its
-            # timestamp/episode marker; prior conversations and outcomes survive.
-            holds = self.store.holds(lead_id)
-            after = self.get(f'/lead/{lead_id}/', {'_fields': fields})
-            if before != after:
-                raise RuntimeError('qa_backlog_changed_during_read')
-            return {'lead': after, 'as_of': now, 'complete': True,
-                    'shared_holds_verified': True, 'competing_hold': bool(holds), 'holds': holds}
-        if custom(before, OWNER_FIELD) in QA_ACTOR_IDS and not custom(before, QA_OUTCOME):
+        backlog_candidate = (custom(before, OWNER_FIELD) in QA_ACTOR_IDS
+            and custom(before, STATE_FIELD) == 'QA Triage'
+            and lead_id in self.config['backlog_lead_ids'] and '[QA2 ' not in batch)
+        # A backlog candidate needs the full native activity read before its
+        # one-time window can start; otherwise an old QA call can be missed.
+        if not backlog_candidate and custom(before, OWNER_FIELD) in QA_ACTOR_IDS and not custom(before, QA_OUTCOME):
             entry = custom(before, QA_ASSIGNED)
-            if entry and now < qa_deadline(entry):
+            if entry and now < qa_deadline(entry) and custom(before, QUALIFIED_OPP) != 'No':
                 return {'lead': before, 'as_of': now, 'complete': False, 'inspection_reason': 'qa_window_open'}
         if custom(before, OWNER_FIELD) in self.closers and custom(before, LOST_REASON) not in ALLOWED_LOST_REASONS:
             return {'lead': before, 'as_of': now, 'complete': False,
@@ -269,6 +264,13 @@ class QaLifecycleReader(HandoffReader):
         qa_calls = [call for call in calls if call.get('user_id') in QA_ACTOR_IDS
                     and instant(call.get('activity_at') or call['date_created']) >= entered]
         possible_connection = possible_call_connection(qa_calls)
+        backlog_prior_fields = any(custom(before, field) not in (None, '')
+            for field in (QA_CONTACTED, QA_OUTCOME))
+        backlog_prior_events = any(custom(event.get(version) or {}, field) not in (None, '')
+            for event in events for version in ('data', 'previous_data')
+            for field in (QA_CONTACTED, QA_OUTCOME))
+        backlog_prior_calls = any(call.get('user_id') in QA_ACTOR_IDS for call in calls)
+        backlog_prior_work = backlog_prior_fields or backlog_prior_events or backlog_prior_calls
         outcome = custom(before, QA_OUTCOME)
         outcome_key = f'custom.{QA_OUTCOME}'
         outcome_events = [e for e in events if e.get('object_id') == lead_id
@@ -309,7 +311,9 @@ class QaLifecycleReader(HandoffReader):
             'suppression_evidence_complete': True, 'contact_suppressed': contact_suppressed,
             'verified_staged_closer_id': staged_closer,
             'verified_staged_plan': staged_plan,
-            'lost_status': self.lane2.S_LOST, 'as_of': now, 'complete': True}
+            'lost_status': self.lane2.S_LOST, 'as_of': now, 'complete': True,
+            'prior_qa_work_verified': True,
+            'prior_qa_work': backlog_prior_work}
 
     def write_once(self, lead_id, changes):
         response = requests.put(self.lane2.BASE + f'/lead/{lead_id}/', auth=self.lane2.AUTH,
@@ -402,7 +406,9 @@ def choose_plan(reader, snapshot):
             'changes': admission_changes(lead, entered, signal_id=staged['digest'])}
     if custom(lead, OWNER_FIELD) in QA_ACTOR_IDS:
         if lead['id'] in config['backlog_lead_ids'] and '[QA2 ' not in str(custom(lead, BATCH_FIELD)):
-            return plan_backlog_window(snapshot, backlog_lead_ids=config['backlog_lead_ids'], launched_at=config['launched_at'])
+            return plan_backlog_window(snapshot, backlog_lead_ids=config['backlog_lead_ids'],
+                                        launched_at=config['launched_at'],
+                                        suppressed_statuses=reader.lane2.SUPPRESS_STATUSES)
         return plan_qa_exit(snapshot, suppressed_statuses=reader.lane2.SUPPRESS_STATUSES,
                             activation_at=config['launched_at'])
     return plan_lost_admission(snapshot, closers=reader.closers, lost_status=reader.lane2.S_LOST,

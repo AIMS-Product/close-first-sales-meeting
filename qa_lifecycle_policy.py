@@ -13,6 +13,7 @@ QA_ASSIGNED = 'cf_PTKwT43eUFf8fVIwd4ScmyyWNxCcU5ftss3pjq3GLje'
 QA_OUTCOME = 'cf_HUTa2ZuyQSz5aft9Ob5Tu4wTXn3iAJTXZo3052tvEOM'
 QA_CONTACTED = 'cf_YOCYZ08NZRvvZnT7BiQd20HMbyXK8zRT6Ewz82lYZN4'
 LOST_REASON = 'cf_R4i05fLNOQP8yveAs4ofTMMYGAQnkLLklunP4lov2Bt'
+QUALIFIED_OPP = 'cf_ZDx7NBQaDzV1yYrFcBMzt6cIYj81dAcswpNN0CQzCPS'
 EXCLUSION = 'cf_dOgbJRRRYimvIh9POsEsQpGhX7rI3Dm8gz0RheQeL73'
 LEGACY_DNC = 'cf_L1HjUOMsqq6sSADgSMn4aH2bma8ohho5enH7jeL1yRJ'
 CENTRAL = ZoneInfo('America/Chicago')
@@ -85,10 +86,17 @@ def possible_call_connection(calls):
     return None if unknown else False
 
 
-def common_protection(snapshot, suppressed_statuses, *, allow_target_active=False):
+def _is_vp_business_line(lead):
+    from lane2_state import BL_VP, F_BUSINESS
+    return custom(lead, F_BUSINESS) in (None, '', BL_VP)
+
+
+def common_protection(snapshot, suppressed_statuses, *, allow_target_active=False, allow_qualified_no=False):
     lead = snapshot['lead']
     if lead.get('organization_id') != ORGANIZATION_ID:
         return 'organization_mismatch'
+    if not _is_vp_business_line(lead):
+        return 'non_vp_business_line'
     if snapshot.get('complete') is not True:
         return 'incomplete_source_read'
     if snapshot.get('shared_holds_verified') is not True or snapshot.get('competing_hold') is not False:
@@ -106,6 +114,8 @@ def common_protection(snapshot, suppressed_statuses, *, allow_target_active=Fals
         return 'active_or_unverified_workflow'
     if lead.get('status_id') in suppressed_statuses:
         return 'protected_lead_status'
+    if not allow_qualified_no and custom(lead, QUALIFIED_OPP) == 'No':
+        return 'qualified_opportunity_no'
     if lead.get('num_upcoming_meetings') is None:
         return 'upcoming_meeting_count_missing'
     if lead['num_upcoming_meetings'] > 0:
@@ -199,16 +209,19 @@ def admission_changes(lead, entered_at, *, original_closer=None, signal_id=None)
             f'custom.{QA_CONTACTED}': None, f'custom.{BATCH_FIELD}': f'{batch} | {marker}'}
 
 
-def plan_backlog_window(snapshot, *, backlog_lead_ids, launched_at):
+def plan_backlog_window(snapshot, *, backlog_lead_ids, launched_at, suppressed_statuses):
     """One explicit launch cohort; preserve prior outcome and contact evidence."""
     lead = snapshot['lead']
     if (lead.get('organization_id') != ORGANIZATION_ID or lead.get('id') not in backlog_lead_ids
             or custom(lead, OWNER_FIELD) not in QA_ACTOR_IDS or custom(lead, STATE_FIELD) != 'QA Triage'):
         return held('not_launch_backlog')
-    if snapshot.get('complete') is not True or snapshot.get('shared_holds_verified') is not True:
-        return held('backlog_source_unverified')
-    if snapshot.get('competing_hold') is not False:
-        return held('competing_shared_hold')
+    protection = common_protection(snapshot, suppressed_statuses)
+    if protection:
+        return held('backlog_' + protection)
+    if snapshot.get('prior_qa_work_verified') is not True:
+        return held('backlog_prior_qa_history_unverified')
+    if snapshot.get('prior_qa_work') is not False:
+        return held('backlog_prior_qa_history_requires_review')
     batch = custom(lead, BATCH_FIELD)
     if not has_release_marker(batch) or 'STH1' in batch or 'STL1' in batch:
         return held('backlog_marker_or_hold_unverified')
@@ -283,9 +296,14 @@ def plan_qa_exit(snapshot, *, suppressed_statuses, activation_at):
         return held('qa_outcome_unverified')
     if outcome in ('Education', 'Qualified and ready to book'):
         return held('connected_outcome_awaits_verified_downstream_handoff')
-    protection = common_protection(snapshot, suppressed_statuses)
+    protection = common_protection(snapshot, suppressed_statuses, allow_qualified_no=True)
     if protection:
         return held(protection)
+    if custom(lead, QUALIFIED_OPP) == 'No':
+        # The opportunity was explicitly marked unqualified. End QA ownership and
+        # keep the record out of Lane 2 intake without rewriting the Lost reason.
+        return {'destination': 'suppressed', 'reason': 'qualified_opportunity_no',
+                'changes': {f'custom.{OWNER_FIELD}': None, f'custom.{STATE_FIELD}': 'Suppressed'}}
     if outcome and snapshot.get('qa_outcome_verified') is not True:
         return held('qa_outcome_actor_or_episode_unverified')
     if outcome == 'No longer interested in vending':

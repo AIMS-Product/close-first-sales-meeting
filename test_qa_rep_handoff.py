@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from qa_identity import QA_REP_ID, LEGACY_QA_REP_ID, QA_SLACK_ID, LEGACY_QA_SLACK_ID
+from qa_identity import QA_REP_ID, LEGACY_QA_REP_ID, QA_SLACK_ID, LEGACY_QA_SLACK_ID, TARA_QA_REP_ID, TARA_QA_SLACK_ID
 import qa_lifecycle_policy as policy
 import qa_lifecycle_runtime as runtime
 import qa_slack_notifications as alerts
@@ -17,8 +17,8 @@ from test_qa_lifecycle import qa_snapshot, exit_plan, config, NOW, LOST, PROTECT
 class QaRepHandoffTests(unittest.TestCase):
     def test_transfer_writes_only_owner_and_rejects_changed_history(self):
         before = qa_snapshot()['lead']
-        before[f'custom.{OWNER_FIELD}'] = LEGACY_QA_REP_ID
-        before['custom'] = {'Lead Owner': LEGACY_QA_REP_ID, 'QA Contacted': 'Yes'}
+        before[f'custom.{OWNER_FIELD}'] = TARA_QA_REP_ID
+        before['custom'] = {'Lead Owner': TARA_QA_REP_ID, 'QA Contacted': 'Yes'}
         self.assertEqual(transfer_changes(before), {f'custom.{OWNER_FIELD}': QA_REP_ID})
         after = {**before, **transfer_changes(before)}
         after['custom'] = {**before['custom'], 'Lead Owner': QA_REP_ID}
@@ -55,7 +55,7 @@ class QaRepHandoffTests(unittest.TestCase):
         value = qa_snapshot()
         meeting = {'id': 'acti_original', 'organization_id': ORGANIZATION_ID,
                    'lead_id': value['lead']['id'], 'date_created': NOW.isoformat()}
-        for rep in (QA_REP_ID, LEGACY_QA_REP_ID):
+        for rep in (QA_REP_ID, TARA_QA_REP_ID, LEGACY_QA_REP_ID):
             self.assertTrue(policy.new_qa_booking_credit(value['lead'], meeting,
                 booking_rep_id=rep, booking_actor_verified=True))
         self.assertFalse(policy.new_qa_booking_credit(value['lead'], meeting,
@@ -71,6 +71,7 @@ class QaRepHandoffTests(unittest.TestCase):
         query = json.dumps(lane.search.call_args.args[0])
         self.assertIn(QA_REP_ID, query)
         self.assertIn(LEGACY_QA_REP_ID, query)
+        self.assertIn(TARA_QA_REP_ID, query)
 
     def test_native_reader_preserves_legacy_call_and_human_outcome_after_transfer(self):
         value = qa_snapshot()
@@ -94,9 +95,10 @@ class QaRepHandoffTests(unittest.TestCase):
         self.assertTrue(result['qa_outcome_verified'])
         self.assertEqual(result['calls'][0]['user_id'], LEGACY_QA_REP_ID)
 
-    def test_saved_alerts_keep_original_recipient_new_alerts_use_tara(self):
+    def test_saved_alerts_keep_original_recipients_new_alerts_use_esther(self):
         old = {'count': 2, 'completed_at': NOW.isoformat()}
         self.assertIn(f'<@{LEGACY_QA_SLACK_ID}>', alerts.message(old))
+        self.assertIn(f'<@{TARA_QA_SLACK_ID}>', alerts.message({**old, 'recipient_slack_id': TARA_QA_SLACK_ID}))
         new = {**old, 'recipient_slack_id': QA_SLACK_ID}
         self.assertIn(f'<@{QA_SLACK_ID}>', alerts.message(new))
         with self.assertRaises(ValueError):
