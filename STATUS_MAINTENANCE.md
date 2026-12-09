@@ -55,7 +55,7 @@ The dedicated worker does not replace the existing opportunity-to-lead sync or c
 
 ### Deployment
 
-Create an isolated upload directory containing the published `close_status*.py` modules, both sealed exclusion JSON files, `requirements-status-maintenance.txt`, and `Dockerfile.close-status-maintenance` copied as **Dockerfile**. Do not upload environment files, local evidence, tests, caches, or other automation scripts.
+Create an isolated upload directory containing the published `close_status*.py` modules, `workflow_holds.py` (imported by the reader), both sealed exclusion JSON files, `requirements-status-maintenance.txt`, and `Dockerfile.close-status-maintenance` copied as **Dockerfile**. Do not upload environment files, local evidence, tests, caches, or other automation scripts.
 
 Use a dedicated service and a persistent `/data` volume in the existing Railway production project. Apply `railway.close-status-maintenance.graphql` with that service's exact `serviceId` and `environmentId`, then upload the isolated bundle. The explicit service settings select the conventional Dockerfile, start command, hourly schedule at minute 17, one replica, and no automatic restart. They avoid the deprecated railway.toml configuration path. Check effective service settings and the mounted volume after deployment.
 
