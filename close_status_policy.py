@@ -145,8 +145,15 @@ def decide(evidence, roster, held, now):
         if winner and winner.status != OPP_NONRESPONSIVE:
             return Decision('hold', 'legacy_status_conflicts_with_opportunity')
         target, reason = NONRESPONSIVE, 'consolidate_legacy_status'
-    elif fresh:
-        target, reason = HOT, 'recent_inbound'
+    elif evidence.status == HOT and fresh:
+        # Closers pick HOT. A recent inbound only defers HOT expiry; it never puts a lead or
+        # opportunity back into HOT after a rep moved it out (the existing sync mirrors that move).
+        if winner and winner.status != OPP_HOT:
+            return Decision('hold', 'hot_lead_opportunity_moved_for_existing_sync')
+        return Decision('keep', 'recent_inbound')
+    elif fresh and winner and winner.status == OPP_HOT:
+        # A closer picked HOT on the opportunity; the existing sync mirrors it to the lead.
+        return Decision('keep', 'recent_inbound_hot_opportunity')
     elif evidence.status == HOT:
         if winner and winner.status not in (OPP_HOT, OPP_GENERAL):
             return Decision('hold', 'hot_expiry_conflicts_with_opportunity')

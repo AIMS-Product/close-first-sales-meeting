@@ -128,8 +128,9 @@ def hot_sync_guard(api_key):
     def allowed(lead_id):
         reader.refresh_unsubscribed()
         result = executor.preview(lead_id)
-        return result.kind == 'keep' and result.reason == 'recent_inbound' or (
-            result.changes and result.lead_status == HOT and result.opportunity_id is None)
+        # The policy never promotes HOT itself; the sync may mirror a closer's HOT opportunity
+        # only when the full policy (ownership, suppression, fresh inbound) keeps it.
+        return result.kind == 'keep' and result.reason in ('recent_inbound', 'recent_inbound_hot_opportunity')
     return allowed
 
 

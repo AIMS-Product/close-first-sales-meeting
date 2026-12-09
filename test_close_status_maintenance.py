@@ -79,11 +79,31 @@ class PolicyTests(unittest.TestCase):
     def test_future_signal_blocks(self):
         self.assertEqual(self.decision(latest_inbound=NOW+timedelta(seconds=1)).kind, 'hold')
 
-    def test_fresh_general_and_nonresponsive_promote(self):
+    def test_fresh_inbound_never_promotes_to_hot(self):
+        # Closers pick HOT; a recent inbound alone must not move a lead or opportunity into HOT.
         for status in (GENERAL, NONRESPONSIVE):
-            result = self.decision(status=status, opportunities=(), latest_inbound=NOW)
-            self.assertEqual(result.lead_status, HOT)
-            self.assertIsNone(result.opportunity_id)
+            with self.subTest(status=status):
+                result = self.decision(status=status, opportunities=(), latest_inbound=NOW)
+                self.assertFalse(result.changes)
+                self.assertNotEqual(result.lead_status, HOT)
+
+    def test_rep_move_to_general_survives_fresh_inbound(self):
+        # Harps / Mark Bellish 2026-12-09: rep moved the opportunity HOT -> GENERAL, sync mirrored the lead,
+        # and the worker pushed both back to HOT because an inbound SMS was under seven days old.
+        result = self.decision(status=GENERAL, opportunities=(replace(OPP, status=OPP_GENERAL),), latest_inbound=NOW)
+        self.assertFalse(result.changes)
+        self.assertIsNone(result.opportunity_status)
+
+    def test_fresh_hot_lead_never_pushes_opportunity_back_to_hot(self):
+        # Rep moved the opportunity off HOT before the sync mirrored the lead: leave it to the existing sync.
+        result = self.decision(opportunities=(replace(OPP, status=OPP_GENERAL),), latest_inbound=NOW)
+        self.assertFalse(result.changes)
+        self.assertNotEqual(result.opportunity_status, OPP_HOT)
+
+    def test_closer_hot_opportunity_with_fresh_inbound_is_left_for_sync(self):
+        # A closer picked HOT on the opportunity; the worker neither reverts it nor writes the lead itself.
+        result = self.decision(status=GENERAL, latest_inbound=NOW)
+        self.assertEqual((result.kind, result.reason), ('keep', 'recent_inbound_hot_opportunity'))
 
     def test_general_outbound_cannot_keep_hot(self):
         # There is no rep/outbound clock in the policy contract.
@@ -274,14 +294,15 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result['state'],'partial')
         reader.client.request.assert_called_once()
 
-    def test_fresh_legacy_normalization_is_verified_before_hot_followup(self):
+    def test_fresh_legacy_normalization_verifies_without_hot_followup(self):
+        # Closers pick HOT, so a fresh legacy lead ends at NONRESPONSIVE with no pending HOT promotion.
         initial=replace(BASE,status=LEGACY,opportunities=(),latest_inbound=NOW)
         current=replace(initial,status=NONRESPONSIVE)
         executor,reader,_=self.executor([initial,initial,current])
         reader.client.request.return_value={'id':BASE.lead_id,'status_id':NONRESPONSIVE}
         result=executor.apply(BASE.lead_id,decide(initial,ROSTER,set(),NOW))
         self.assertEqual(result['state'],'verified')
-        self.assertEqual(result['reason'],'legacy_normalized_pending_hot_refresh')
+        self.assertNotEqual(result['reason'],'legacy_normalized_pending_hot_refresh')
         reader.client.request.assert_called_once()
 
     def test_owner_transfer_before_first_write_cancels(self):
