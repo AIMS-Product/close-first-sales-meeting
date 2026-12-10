@@ -105,10 +105,23 @@ def query_scope(closers=None):
     return {'type':'and','queries':[{'type':'object_type','object_type':'lead'},{'type':'or','queries':[owner,since]}]}
 
 
+# shortcut: duplicated in audit/collect_owned_since_full.py and read_qa_sample.py (separate image dirs); drop the Lakebase branch at cutover.
+def database_target():
+    """psycopg (conninfo, kwargs) for STEELTRAP_DB_BACKEND: lakebase (default) or neon (STEELTRAP_NEON_URL)."""
+    backend = os.environ.get('STEELTRAP_DB_BACKEND') or 'lakebase'
+    if backend == 'neon':
+        url = os.environ.get('STEELTRAP_NEON_URL')
+        if not url: raise RuntimeError('STEELTRAP_NEON_URL is required when STEELTRAP_DB_BACKEND=neon')
+        return url, {}
+    if backend != 'lakebase': raise RuntimeError('STEELTRAP_DB_BACKEND must be lakebase or neon')
+    return '', dict(host=os.environ['LAKEBASE_HOST'], dbname=os.environ['LAKEBASE_DATABASE'],
+        user=os.environ['LAKEBASE_USER'], password=os.environ['LAKEBASE_PASSWORD'],
+        sslmode='verify-full', sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where())
+
+
 def connection():
-    return psycopg.connect(host=os.environ['LAKEBASE_HOST'],dbname=os.environ['LAKEBASE_DATABASE'],
-        user=os.environ['LAKEBASE_USER'],password=os.environ['LAKEBASE_PASSWORD'],
-        sslmode='verify-full',sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where(),
+    conninfo, target = database_target()
+    return psycopg.connect(conninfo, **target,
         connect_timeout=20,row_factory=dict_row,
         options='-c default_transaction_read_only=on -c statement_timeout=30000')
 

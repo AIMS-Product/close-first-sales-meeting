@@ -34,9 +34,9 @@ def load_environment(paths):
 
 
 def capture_roster(lead_ids=None):
-    with psycopg.connect(host=os.environ['LAKEBASE_HOST'],dbname=os.environ['LAKEBASE_DATABASE'],
-        user=os.environ['LAKEBASE_USER'],password=os.environ['LAKEBASE_PASSWORD'],sslmode='verify-full',
-        sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where(),connect_timeout=20,
+    from workflow_holds import database_target
+    conninfo, target = database_target()
+    with psycopg.connect(conninfo, **target, connect_timeout=20,
         row_factory=dict_row,options='-c default_transaction_read_only=on -c statement_timeout=30000') as connection:
         with connection.transaction():
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')

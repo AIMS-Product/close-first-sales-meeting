@@ -21,6 +21,20 @@ WORKFLOWS = frozenset(('sms_rest', 'qa', 'education', 'recovery'))
 MARKER = re.compile(r'\[STH1 ([a-z_]+) ([A-Za-z0-9_-]+)\]')
 
 
+def database_target():
+    """psycopg (conninfo, kwargs) for STEELTRAP_DB_BACKEND: lakebase (default) or neon (STEELTRAP_NEON_URL)."""
+    backend = os.environ.get('STEELTRAP_DB_BACKEND') or 'lakebase'
+    if backend == 'neon':
+        url = os.environ.get('STEELTRAP_NEON_URL')
+        if not url: raise RuntimeError('STEELTRAP_NEON_URL is required when STEELTRAP_DB_BACKEND=neon')
+        return url, {}
+    if backend != 'lakebase': raise RuntimeError('STEELTRAP_DB_BACKEND must be lakebase or neon')
+    import requests
+    return '', dict(host=os.environ['LAKEBASE_HOST'], dbname=os.environ['LAKEBASE_DATABASE'],
+        user=os.environ['LAKEBASE_USER'], password=os.environ['LAKEBASE_PASSWORD'],
+        sslmode='verify-full', sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where())
+
+
 def custom(lead, field):
     return lead.get('custom.' + field, (lead.get('custom') or {}).get(field))
 
@@ -328,10 +342,8 @@ def open_store(*, local_path=None):
     backend = os.environ.get('WORKFLOW_HOLD_BACKEND', 'sqlite')
     if backend == 'postgres':
         import psycopg
-        import requests
-        connection = psycopg.connect(host=os.environ['LAKEBASE_HOST'],dbname=os.environ['LAKEBASE_DATABASE'],
-            user=os.environ['LAKEBASE_USER'],password=os.environ['LAKEBASE_PASSWORD'],autocommit=True,
-            sslmode='verify-full',sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where(),
+        conninfo, target = database_target()
+        connection = psycopg.connect(conninfo, **target, autocommit=True,
             connect_timeout=20,options='-c search_path=crm_workflow_control -c statement_timeout=30000 -c lock_timeout=30000')
         try:
             return PostgresStore(connection)

@@ -7,6 +7,7 @@ import {resolve,join} from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
 import {randomUUID} from 'node:crypto'
 import pg from 'pg'
+import {databasePoolConfig} from './databasePoolConfig.js'
 import {createFirstMeetingSourceReader,createOwnedSinceRuntime} from './ownedSinceRuntime.js'
 import {readOwnedSincePins} from './ownedSinceJournal.js'
 import {assertSettledPilotDateJournal} from './runRecurringPilot.js'
@@ -25,9 +26,7 @@ export async function runOwnedSinceMaintenance(args:string[]){
   if(!process.env.CLOSE_API_KEY)throw new Error('existing_close_credentials_required')
   const out=resolve(values.output);process.umask(0o077);await mkdir(out,{recursive:false,mode:0o700})
   if(values.mode==='apply'){
-    const ca=process.env.LAKEBASE_SSLROOTCERT?await readFile(process.env.LAKEBASE_SSLROOTCERT,'utf8'):undefined
-    const readinessPool=new pg.Pool({host:process.env.LAKEBASE_HOST,database:process.env.LAKEBASE_DATABASE,user:process.env.LAKEBASE_USER,
-      password:process.env.LAKEBASE_PASSWORD,ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:1,connectionTimeoutMillis:20000})
+    const readinessPool=new pg.Pool(await databasePoolConfig(process.env,{max:1,connectionTimeoutMillis:20000}))
     try{
       const readiness=await ownerHistoryReadiness(readinessPool,{companyId:c.policy.release.companyId,
         organizationId:c.policy.release.eligibility.organizationId,maximumScanAgeMs:c.date.maximumOwnershipScanAgeMs})
@@ -49,9 +48,7 @@ export async function runOwnedSinceMaintenance(args:string[]){
     await writeFile(join(out,'result.json'),JSON.stringify({mode:'observe',summary:preview.summary,productionWrites:0,releaseWrites:0},null,2)+'\n',{flag:'wx',mode:0o600})
     console.log(JSON.stringify(preview.summary));return
   }
-  const ca=process.env.LAKEBASE_SSLROOTCERT?await readFile(process.env.LAKEBASE_SSLROOTCERT,'utf8'):undefined
-  const pool=new pg.Pool({host:process.env.LAKEBASE_HOST,database:process.env.LAKEBASE_DATABASE,user:process.env.LAKEBASE_USER,
-    password:process.env.LAKEBASE_PASSWORD,ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:3,connectionTimeoutMillis:20000})
+  const pool=new pg.Pool(await databasePoolConfig(process.env,{max:3,connectionTimeoutMillis:20000}))
   try{
     // Uses already installed, limited-role/RLS storage; never installs a schema from the runtime.
     const storage=await stagedReleaseStoragePreflight(pool,c.policy.release.companyId,c.policy.release.eligibility.organizationId)

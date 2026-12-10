@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomUUID} from 'node:crypto'
 import pg from 'pg'
+import {databasePoolConfig} from './databasePoolConfig.js'
 import {recurringJobConfiguration} from './runRecurringJob.js'
 import {releaseCloserCohort,validateCloserReleaseConfiguration,type CloserReleaseConfiguration} from './closerRelease.js'
 import {createFirstMeetingSourceReader} from './ownedSinceRuntime.js'
@@ -32,9 +33,7 @@ export async function runCloserReleaseJob(env:NodeJS.ProcessEnv=process.env){
   if(!apiKey)throw new Error('existing_close_credentials_required')
   process.umask(0o077)
   const out=await mkdtemp(join(tmpdir(),'closer-release-'))
-  const ca=env.LAKEBASE_SSLROOTCERT?await readFile(env.LAKEBASE_SSLROOTCERT,'utf8'):undefined
-  const pool=new pg.Pool({host:env.LAKEBASE_HOST,database:env.LAKEBASE_DATABASE,user:env.LAKEBASE_USER,
-    password:env.LAKEBASE_PASSWORD,ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:4,connectionTimeoutMillis:20000})
+  const pool=new pg.Pool(await databasePoolConfig(env,{max:4,connectionTimeoutMillis:20000}))
   const policy=c.policy.release,organizationId=policy.eligibility.organizationId
   const read=createFirstMeetingSourceReader({python:c.python,evidenceDirectory:out})
   const pins=(r:FirstCallEvidence)=>readOwnedSincePins(pool,{companyId:policy.companyId,organizationId,

@@ -9,17 +9,15 @@ import psycopg
 import requests
 
 from close_status_policy import COMPANY, ORG
+from workflow_holds import database_target
 from qa_lifecycle_runtime import load_configuration, railway_owns_qa, run_configured
 from qa_slack_notifications import deliver_configured
 
 
 @contextmanager
 def cohort_fence():
-    connection = psycopg.connect(host=os.environ['LAKEBASE_HOST'],
-        dbname=os.environ['LAKEBASE_DATABASE'], user=os.environ['LAKEBASE_USER'],
-        password=os.environ['LAKEBASE_PASSWORD'], autocommit=True,
-        sslmode='verify-full', sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where(),
-        connect_timeout=20)
+    conninfo, target = database_target()
+    connection = psycopg.connect(conninfo, **target, autocommit=True, connect_timeout=20)
     key = f'qa-cohort-job|{COMPANY}|{ORG}'
     try:
         locked = connection.execute('select pg_try_advisory_lock(hashtextextended(%s,0))', (key,)).fetchone()[0]

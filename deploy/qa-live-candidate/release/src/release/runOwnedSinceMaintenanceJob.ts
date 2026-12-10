@@ -6,6 +6,7 @@ import {recurringJobConfiguration} from './runRecurringJob.js'
 import {runOwnedSinceMaintenance} from './runOwnedSinceMaintenance.js'
 import {validateMaintenanceConfiguration} from './ownedSinceMaintenance.js'
 import pg from 'pg'
+import {databasePoolConfig} from './databasePoolConfig.js'
 import {acquireCohortJobFence} from './cohortJobFence.js'
 
 /** Explicit entry point for the wider date-only job; the live five-lead job stays unchanged. */
@@ -21,9 +22,7 @@ export async function runOwnedSinceMaintenanceJob(env:NodeJS.ProcessEnv=process.
  const c=JSON.parse(source)
  validateMaintenanceConfiguration(c,mode)
  const policy=c.policy.release
- const ca=env.LAKEBASE_SSLROOTCERT?await readFile(env.LAKEBASE_SSLROOTCERT,'utf8'):undefined
- const pool=new pg.Pool({host:env.LAKEBASE_HOST,database:env.LAKEBASE_DATABASE,user:env.LAKEBASE_USER,
-  password:env.LAKEBASE_PASSWORD,ssl:{rejectUnauthorized:true,...(ca?{ca}:{})},max:1,connectionTimeoutMillis:20000})
+ const pool=new pg.Pool(await databasePoolConfig(env,{max:1,connectionTimeoutMillis:20000}))
  let releaseFence:null|(()=>Promise<void>)=null
  try{
  releaseFence=await acquireCohortJobFence(pool,policy.companyId,policy.eligibility.organizationId)
