@@ -1,0 +1,29 @@
+{
+  "name": "close-lane1-qa-release",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "build": "tsc",
+    "preview": "node --import tsx src/release/runQaPreview.ts",
+    "preview:owned-since": "node --import tsx src/release/firstCallPreview.ts",
+    "preview:eligibility": "node --import tsx src/release/boundedReleasePreview.ts",
+    "preview:initial-wave": "node --import tsx audit/analyze_initial_wave.ts",
+    "preview:recurring": "node --import tsx src/release/recurringPreview.ts",
+    "pilot:recurring": "node --import tsx src/release/runRecurringPilot.ts",
+    "preview:closers": "node --import tsx src/release/closerCohortPreview.ts",
+    "maintain:owned-since": "node --import tsx src/release/runOwnedSinceMaintenance.ts"
+  },
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "pg": "8.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "25.6.0",
+    "@types/pg": "8.20.0",
+    "typescript": "5.9.3",
+    "tsx": "4.21.0",
+    "vitest": "4.1.4"
+  }
+}

@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "/app/.local-automation-venv/bin/python /app/qa-lifecycle/run_railway_qa_release.py"
+cronSchedule = "7,22,37,52 * * * *"
+restartPolicyType = "NEVER"

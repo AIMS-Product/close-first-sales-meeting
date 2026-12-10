@@ -1,0 +1,7 @@
+# Proposed date-only service entry. No schedule or activation is installed by this file.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+[deploy]
+startCommand = "node --import tsx src/release/runOwnedSinceMaintenanceJob.ts"
+restartPolicyType = "NEVER"
