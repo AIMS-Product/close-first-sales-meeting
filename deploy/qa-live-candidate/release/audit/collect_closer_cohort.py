@@ -119,6 +119,7 @@ def capture(output):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
     os.umask(0o077);out=Path(a.output);out.mkdir(parents=True,mode=0o700,exist_ok=False)
-    if not all(os.environ.get(k) for k in ['CLOSE_API_KEY','LAKEBASE_HOST','LAKEBASE_DATABASE','LAKEBASE_USER','LAKEBASE_PASSWORD']):
+    database=['STEELTRAP_NEON_URL'] if os.environ.get('STEELTRAP_DB_BACKEND')=='neon' else ['LAKEBASE_HOST','LAKEBASE_DATABASE','LAKEBASE_USER','LAKEBASE_PASSWORD']
+    if not all(os.environ.get(k) for k in ['CLOSE_API_KEY',*database]):
         load_credentials()
     capture(out)
