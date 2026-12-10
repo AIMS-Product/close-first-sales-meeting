@@ -1,4 +1,4 @@
-"""Lakebase evidence, using the existing company identity and verified TLS."""
+"""Lakebase or Neon evidence, using the existing company identity and verified TLS."""
 import contextlib
 import hashlib
 import json
@@ -9,15 +9,29 @@ COMPANY = "88a28173-2a61-4cbb-92ea-f6b8be4592f3"
 ORG = "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC"
 
 
-def connect():
-    import psycopg
+def connection_target():
+    """(conninfo, kwargs) for STEELTRAP_DB_BACKEND: lakebase (default) or neon."""
+    backend = os.environ.get("STEELTRAP_DB_BACKEND") or "lakebase"
+    if backend == "neon":
+        url = os.environ.get("STEELTRAP_NEON_URL")
+        if not url:
+            raise RuntimeError("STEELTRAP_NEON_URL is required when STEELTRAP_DB_BACKEND=neon")
+        return url, {}
+    if backend != "lakebase":
+        raise RuntimeError("STEELTRAP_DB_BACKEND must be lakebase or neon")
     import requests
-    from psycopg.rows import dict_row
-    connection = psycopg.connect(
+    return "", dict(
         host=os.environ["LAKEBASE_HOST"], port=os.environ.get("LAKEBASE_PORT", "5432"),
         dbname=os.environ["LAKEBASE_DATABASE"], user=os.environ["LAKEBASE_USER"],
         password=os.environ["LAKEBASE_PASSWORD"], sslmode="verify-full",
-        sslrootcert=os.environ.get("LAKEBASE_SSLROOTCERT") or requests.certs.where(),
+        sslrootcert=os.environ.get("LAKEBASE_SSLROOTCERT") or requests.certs.where())
+
+
+def connect():
+    import psycopg
+    from psycopg.rows import dict_row
+    conninfo, target = connection_target()
+    connection = psycopg.connect(conninfo, **target,
         connect_timeout=20, autocommit=True, row_factory=dict_row)
     connection.execute("SET statement_timeout='10s'")
     connection.execute("SELECT set_config('app.company_id',%s,false)", (COMPANY,))
