@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements-sms-optouts.txt /app/
+RUN pip install --no-cache-dir -r requirements-sms-optouts.txt
+COPY mark_sms_optouts_dnc.py run_sms_optouts_dnc.py sms_optout_*.py /app/
+ENV PYTHONUNBUFFERED=1
+CMD ["python", "run_sms_optouts_dnc.py"]
