@@ -6,7 +6,7 @@ import os
 import re
 import time
 import requests
-from workflow_holds import guard_status_request, BATCH, custom
+from workflow_holds import guard_status_request, BATCH, custom, database_target
 from close_status_policy import (COMPANY, ORG, OWNER, DNC, Evidence, Opportunity, Roster, timestamp, held_hash)
 
 EXACT_STOP = re.compile(r'^(stop|stopall|unsubscribe|cancel|end|quit|revoke|opt\s*out)[.!\s]*$', re.I)
@@ -95,9 +95,8 @@ def load_roster(now, path=None):
     else:
         import psycopg
         from psycopg.rows import dict_row
-        with psycopg.connect(host=os.environ['LAKEBASE_HOST'], dbname=os.environ['LAKEBASE_DATABASE'],
-                             user=os.environ['LAKEBASE_USER'], password=os.environ['LAKEBASE_PASSWORD'],
-                             sslmode='verify-full', sslrootcert=os.environ.get('LAKEBASE_SSLROOTCERT') or requests.certs.where(), connect_timeout=20, row_factory=dict_row,
+        conninfo, target = database_target()
+        with psycopg.connect(conninfo, **target, connect_timeout=20, row_factory=dict_row,
                              options='-c default_transaction_read_only=on -c statement_timeout=30000') as connection:
             with connection.transaction():
                 connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
