@@ -456,4 +456,11 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        if os.environ.get("DNC_PRIVATE_DIAGNOSTIC") != "1":
+            raise
+        from run_sms_optouts_dnc import child_diagnostic
+        print(json.dumps(child_diagnostic(exc)), flush=True)
+        raise SystemExit(1) from None
