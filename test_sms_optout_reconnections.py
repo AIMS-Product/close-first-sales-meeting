@@ -29,6 +29,51 @@ LEAD = {"id": "lead_test", "organization_id": ORG, "display_name": "Test Lead", 
 TARGET = {"id": NEW_STATUS_ID, "label": "🆕 New", "organization_id": ORG}
 
 
+class DncSearchTests(unittest.TestCase):
+    def setUp(self):
+        self.client = recon.ReadOnlyClose("test")
+        self.other = dict(LEAD, id="lead_other")
+
+    @patch.object(close, "request_json")
+    def test_overlap_discards_entire_attempt_and_starts_without_cursor(self, request):
+        stale = dict(LEAD, id="lead_stale")
+        request.side_effect = [
+            {"data": [stale, LEAD], "cursor": "first"},
+            {"data": [LEAD], "cursor": "stale"},
+            {"data": [self.other], "cursor": "first"},
+            {"data": [dict(LEAD, contacts=[])]},
+        ]
+        self.assertEqual(self.client.dnc_leads(), [self.other, dict(LEAD, contacts=[])])
+        bodies = [call.args[3] for call in request.call_args_list]
+        self.assertEqual([b.get("cursor") for b in bodies], [None, "first", None, "first"])
+        self.assertEqual(self.client.requests, 4)
+        for call in request.call_args_list:
+            self.assertEqual(call.args[:3], (close.BASE_URL + "/data/search/", "test", "POST"))
+
+    @patch.object(close, "request_json")
+    def test_persistent_overlap_never_returns_partial_results(self, request):
+        request.return_value = {"data": [LEAD, LEAD]}
+        with self.assertRaisesRegex(RuntimeError, "Unstable DNC"):
+            self.client.dnc_leads()
+        self.assertEqual(request.call_count, 2)
+
+    @patch.object(close, "request_json")
+    def test_invalid_scope_identity_cursor_and_cap_fail_closed(self, request):
+        for pages, error in [
+            ([{"data": [dict(LEAD, id=None)]}], RuntimeError),
+            ([{"data": [dict(LEAD, organization_id="other")]}], ValueError),
+            ([{"data": [dict(LEAD, status_id="other")]}], ValueError),
+            ([{"data": [LEAD], "cursor": "a"}, {"data": [self.other], "cursor": "a"}], RuntimeError),
+            ([{"data": [], "cursor": "a"}], RuntimeError),
+            ([{"data": [dict(LEAD, id=str(i)) for i in range(10000)]}], RuntimeError),
+        ]:
+            request.reset_mock()
+            request.side_effect = pages
+            with self.assertRaises(error):
+                self.client.dnc_leads()
+            self.assertEqual(request.call_count, len(pages))
+
+
 def note_event():
     return {"id": "ev_note", "object_id": NOTE["id"], "organization_id": ORG, "date_created": "2026-11-05T12:00:00.003000",
             "action": "created", "api_key_id": QUALIFICATION_API_KEY_ID, "user_id": QUALIFICATION_USER_ID,

@@ -125,6 +125,16 @@ class ReadOnlyClose:
             cursors.add(cursor)
 
     def dnc_leads(self):
+        # A changing search can repeat a row and skip another. Never merge pages
+        # across scans or act on a partial phone index. Shift the page boundary
+        # once, before any reconnection actions, within the child timeout.
+        for limit in (200, 150):
+            records = self._read_dnc_pages(limit)
+            if records is not None:
+                return records
+        raise RuntimeError("Unstable DNC search pagination")
+
+    def _read_dnc_pages(self, limit):
         query = {"type": "and", "queries": [
             {"type": "object_type", "object_type": "lead"},
             {"type": "field_condition", "field": {"type": "regular_field", "object_type": "lead", "field_name": "status_id"},
@@ -132,25 +142,27 @@ class ReadOnlyClose:
         records, seen, cursors, cursor = [], set(), set(), None
         while True:
             body = {"query": query, "_fields": {"lead": ["id", "organization_id", "display_name", "status_id", "contacts"]},
-                    "_limit": 200, "sort": [{"field": {"type": "regular_field", "object_type": "lead", "field_name": "date_created"}, "direction": "asc"}]}
+                    "_limit": limit, "sort": [{"field": {"type": "regular_field", "object_type": "lead", "field_name": "date_created"}, "direction": "asc"}]}
             if cursor:
                 body["cursor"] = cursor
             self.requests += 1
             page = close.request_json(close.BASE_URL + "/data/search/", self.key, "POST", body)
+            cursor = page.get("cursor")
+            if cursor and (cursor in cursors or not page["data"]):
+                raise RuntimeError("Repeated or empty DNC search cursor")
             for row in page["data"]:
                 if row.get("organization_id") != ORG or row.get("status_id") != close.DNC_STATUS_ID:
                     raise ValueError("DNC search scope mismatch")
-                if not row.get("id") or row["id"] in seen:
-                    raise RuntimeError("Unstable DNC search pagination")
+                if not isinstance(row.get("id"), str) or not row["id"].strip():
+                    raise RuntimeError("Missing DNC lead identity")
+                if row["id"] in seen:
+                    return None
                 seen.add(row["id"])
                 records.append(row)
-            cursor = page.get("cursor")
             if len(seen) >= 10000:
                 raise RuntimeError("DNC search reached its result cap")
             if not cursor:
                 return records
-            if cursor in cursors:
-                raise RuntimeError("Repeated DNC search cursor")
             cursors.add(cursor)
 
     def identity(self, path, object_id):
