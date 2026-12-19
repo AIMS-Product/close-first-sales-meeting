@@ -5,6 +5,8 @@ import json
 import os
 from uuid import uuid4
 
+from sms_optout_policy import PREVIOUS_RULE_VERSIONS
+
 COMPANY = "88a28173-2a61-4cbb-92ea-f6b8be4592f3"
 ORG = "orga_Qwbx9tyUrl7Jdjurg9xJ8N6w1MN4PD2NQOgIhd8r7rC"
 
@@ -56,7 +58,7 @@ class Store:
            evidence["reason"], evidence["rule_version"], digest))
         row = self.execute("SELECT * FROM app.sms_optout_messages WHERE company_id=%s AND activity_id=%s",
                            (COMPANY, evidence["activity_id"])).fetchone()
-        if row["content_sha256"] != digest or row["rule_version"] != evidence["rule_version"]:
+        if row["content_sha256"] != digest or row["rule_version"] not in (evidence["rule_version"], *PREVIOUS_RULE_VERSIONS):
             raise RuntimeError("Provider evidence changed; human review required")
         return row
 

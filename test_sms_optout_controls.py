@@ -65,8 +65,33 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(message=message):
                 self.assertEqual(classify(message)[0], "clear")
 
+    def test_plain_optouts_that_v1_sent_to_review_now_auto_act(self):
+        # Real queued replies (no personal data) that are unambiguous opt-out requests.
+        for message in ("END", "quit", "opt out", "Opt-out", "stop texting", "no stop", "No - stop",
+                        "no and stop", "dude stop", "no time stop", "no ty! stop", "please remove me",
+                        "You have wrong number stop", "you have a wrong number stop", "sorry, wrong number.",
+                        "no. take me off your list", "lol take me off your list", "hell no! remove me",
+                        "take me off the reach out list", "please take me off your call list", "go head and take me off. thanks.".replace("head", "ahead"),
+                        "go ahead and stop contacting me.", "no thanks. you can stop contacting me",
+                        "leave me alone", "no leave me alone", "lose my number", "no don't contact me"):
+            with self.subTest(message=message):
+                self.assertEqual(classify(message)[0], "clear")
+
+    def test_not_interested_and_partial_keywords_still_need_a_human(self):
+        for message in ("not interested", "I'm not interested at the moment", "no, not interested",
+                        "CANCEL", "please cancel", "cancel the call, thanks!", "i have cancel", "have a hard stop at 3:30",
+                        "how do i opt out?", "for sure before the end of the week",
+                        "i have them already please stop text", "can you fucking stop texting",
+                        "Not interested. STOP", "STOP but call tomorrow",
+                        "take me off the dnc list", "take me off your no call list", "take me off the do-not call list",
+                        "take me off the waiting list", "take me off the cancellation list", "dont call me now",
+                        "please don't text me now", "no wrong number", "no, wrong number.", "no remove", "remove",
+                        "you can remove", "okay to stop"):
+            with self.subTest(message=message):
+                self.assertNotEqual(classify(message)[0], "clear")
+
     def test_ambiguous_conflicting_quoted_and_hypothetical_requests_review(self):
-        for message in ("END", "CANCEL", "Not interested", "Not interested. STOP", "Should I text STOP?",
+        for message in ("Not interested", "Not interested. STOP", "Should I text STOP?",
                         'He said "STOP"', "Don't text me?", "STOP but call tomorrow",
                         "I don't want you to stop texting me", "Wrong number?",
                         "remove me if you can't help", "I'll stop by tomorrow. Don't text me."):
@@ -237,3 +262,27 @@ class ActionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoredRuleVersionTests(unittest.TestCase):
+    def _store(self, stored_version):
+        import hashlib, json
+        from sms_optout_store import Store
+        evidence = {**EVIDENCE, "rule_version": RULE_VERSION}
+        digest = hashlib.sha256(json.dumps({key: evidence[key] for key in
+            ("activity_id", "lead_id", "phone", "message", "message_at")}, sort_keys=True).encode()).hexdigest()
+        row = {**evidence, "classification": "review", "content_sha256": digest, "rule_version": stored_version}
+
+        class Connection:
+            def execute(self, sql, params=()):
+                return type("Result", (), {"fetchone": lambda _self: row})()
+        return Store(Connection()), evidence
+
+    def test_message_recorded_under_previous_rule_keeps_its_decision(self):
+        store, evidence = self._store("anthony-2026-10-30-v1")
+        self.assertEqual(store.message(evidence)["classification"], "review")
+
+    def test_unknown_rule_version_still_requires_review(self):
+        store, evidence = self._store("someone-else-v9")
+        with self.assertRaises(RuntimeError):
+            store.message(evidence)
